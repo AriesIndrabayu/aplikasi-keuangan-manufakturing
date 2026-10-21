@@ -1,0 +1,60 @@
+# =========================================================
+# Laravel Backend
+# =========================================================
+
+/backend/.env
+/backend/.env.*.local
+
+/backend/vendor/
+/backend/node_modules/
+
+/backend/storage/*.key
+/backend/storage/app/
+/backend/storage/framework/cache/
+/backend/storage/framework/sessions/
+/backend/storage/framework/testing/
+/backend/storage/framework/views/
+/backend/storage/logs/
+
+# Laravel cache
+/backend/bootstrap/cache/*.php
+
+# PHPUnit
+/backend.phpunit.result.cache
+
+# =========================================================
+# Frontend
+# =========================================================
+
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.env
+/frontend/.env.*.local
+
+# =========================================================
+# IDE / Editor
+# =========================================================
+
+.vscode/
+.idea/
+
+# =========================================================
+# OS
+# =========================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================================================
+# Logs
+# =========================================================
+
+*.log
+
+# =========================================================
+# Temporary files
+# =========================================================
+
+*.tmp
+*.temp
