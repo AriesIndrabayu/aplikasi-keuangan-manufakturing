@@ -1,0 +1,176 @@
+<?php
+
+return [
+
+    /*
+    |------------------------------------------------------------------
+    | API Error Message Catalog
+    |------------------------------------------------------------------
+    |
+    | Error code merupakan stable identifier yang digunakan oleh client,
+    | logging, integration, dan application layer.
+    |
+    | Message merupakan human-readable representation dan dapat berubah
+    | atau diterjemahkan tanpa mengubah error code.
+    |
+    */
+
+    'BAD_REQUEST' => [
+        'message' => 'Permintaan tidak dapat diproses.',
+    ],
+
+    'UNAUTHENTICATED' => [
+        'message' => 'Autentikasi diperlukan.',
+    ],
+
+    'FORBIDDEN' => [
+        'message' => 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
+    ],
+
+    'RESOURCE_NOT_FOUND' => [
+        'message' => 'Data yang diminta tidak ditemukan.',
+    ],
+
+    'METHOD_NOT_ALLOWED' => [
+        'message' => 'Metode HTTP yang digunakan tidak diizinkan untuk endpoint ini.',
+    ],
+
+    'VALIDATION_ERROR' => [
+        'message' => 'Data yang dikirim tidak valid.',
+    ],
+
+    'RATE_LIMIT_EXCEEDED' => [
+        'message' => 'Terlalu banyak permintaan. Silakan coba lagi nanti.',
+    ],
+
+    'INTERNAL_SERVER_ERROR' => [
+        'message' => 'Terjadi kesalahan pada server.',
+    ],
+
+    'BAD_GATEWAY' => [
+        'message' => 'Layanan upstream memberikan respons yang tidak valid.',
+    ],
+
+    'SERVICE_UNAVAILABLE' => [
+        'message' => 'Layanan sedang tidak tersedia.',
+    ],
+
+    'GATEWAY_TIMEOUT' => [
+        'message' => 'Layanan upstream tidak memberikan respons tepat waktu.',
+    ],
+
+    /*
+    |------------------------------------------------------------------
+    | Business Errors
+    |------------------------------------------------------------------
+    */
+
+    'PRODUCT_CODE_ALREADY_EXISTS' => [
+        'message' => 'Kode produk ":code" sudah ada.',
+    ],
+
+    'PRODUCT_NOT_FOUND' => [
+        'message' => 'Produk tidak ditemukan.',
+    ],
+
+    'MACHINE_CODE_ALREADY_EXISTS' => [
+        'message' => 'Kode mesin ":code" sudah ada.',
+    ],
+
+    'MACHINE_NOT_FOUND' => [
+        'message' => 'Mesin tidak ditemukan.',
+    ],
+
+    'WORK_ORDER_ALREADY_COMPLETED' => [
+        'message' => 'Work order sudah selesai.',
+    ],
+
+    'WORK_ORDER_INVALID_STATE' => [
+        'message' => 'Status work order tidak memungkinkan tindakan ini.',
+    ],
+
+    'PRODUCTION_ALREADY_FINALIZED' => [
+        'message' => 'Data produksi sudah difinalisasi.',
+    ],
+
+    'LICENSE_RENEWAL_INVALID' => [
+        'message' => 'License cannot be renewed to the same or earlier expiration date.',
+    ],
+
+    'LICENSE_REQUIRED' => [
+        'message' => 'License key is required.',
+    ],
+
+    'LICENSE_NOT_FOUND' => [
+        'message' => 'License key was not found.',
+    ],
+    'LICENSE_INACTIVE' => [
+        'message' => 'License is inactive.',
+    ],
+
+    'AUTH_INVALID_CREDENTIALS' => [
+        'message' => 'Email/NIP atau password tidak valid.',
+    ],
+
+    'AUTH_ACCOUNT_BLOCKED' => [
+        'message' => 'Akun tidak dapat digunakan untuk autentikasi.',
+    ],
+
+    'AUTH_INTEGRITY_INVALID' => [
+        'message' => 'Akun tidak dapat digunakan untuk autentikasi.',
+    ],
+
+    'DEVELOPER_ACCOUNT_PROTECTED' => [
+        'message' => 'Akun developer dilindungi dan tidak dapat dikelola melalui User Management.',
+    ],
+
+    'SUPER_ADMIN_ROLE_PROTECTED' => [
+        'message' => 'Role Super Admin dilindungi dan hanya dapat dikelola melalui mekanisme Super Admin Bootstrap.',
+    ],
+
+    'DEVELOPER_ACCESS_REQUIRED' => [
+        'message' => 'Akses ini hanya tersedia untuk akun developer.',
+    ],
+
+    'MENU_HAS_CHILDREN' => [
+        'message' => 'Menu tidak dapat dihapus karena masih memiliki menu turunan.',
+    ],
+
+    'PERMISSION_NOT_FOUND' => [
+        'message' => 'Permission tidak ditemukan.',
+    ],
+
+    'PASSWORD_CURRENT_INVALID' => [
+        'message' => 'Password lama tidak valid.',
+    ],
+
+    'PASSWORD_SAME_AS_CURRENT' => [
+        'message' => 'Password baru harus berbeda dengan password lama.',
+    ],
+
+    'RESET_TOKEN_INVALID' => [
+        'message' => 'Reset password token tidak valid atau telah kedaluwarsa.',
+    ],
+
+    'RESET_TOKEN_EXPIRED' => [
+        'message' => 'Reset password token telah kedaluwarsa.',
+    ],
+
+    'RESET_OTP_INVALID' => [
+        'message' => 'OTP tidak valid.',
+    ],
+
+    'RESET_OTP_EXPIRED' => [
+        'message' => 'OTP telah kedaluwarsa.',
+    ],
+
+    'RESET_OTP_ATTEMPTS_EXCEEDED' => [
+        'message' => 'Batas percobaan OTP telah tercapai.',
+    ],
+
+    'INVALID_FRONTEND_ORIGIN' => [
+        'status' => 403,
+        'message' => 'Frontend origin tidak diizinkan.',
+    ],
+
+];

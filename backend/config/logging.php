@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Logging\HourlyLogChannel;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -125,6 +126,13 @@ return [
 
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
+        ],
+
+        'api' => [
+            'driver' => 'custom',
+            'via' => HourlyLogChannel::class,
+            'level' => env('LOG_LEVEL', 'debug'),
+            'name' => 'api',
         ],
 
     ],

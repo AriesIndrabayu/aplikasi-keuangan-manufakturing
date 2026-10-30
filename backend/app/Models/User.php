@@ -5,10 +5,12 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -19,9 +21,12 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'nip',
         'name',
         'email',
-        'password',
+        'password_hash',
+        'ecrt',
+        'is_blocked',
     ];
 
     /**
@@ -30,8 +35,13 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
+        'ecrt',
+        'developer_seed',
+        'reset_password_token',
+        'reset_password_otp',
+        'reset_password_device_fingerprint',
     ];
 
     /**
@@ -42,8 +52,46 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password_hash' => 'hashed',
+            'is_developer' => 'boolean',
+            'is_blocked' => 'boolean',
+            'last_login_at' => 'datetime',
+            'last_failed_login_at' => 'datetime',
+            'blocked_until' => 'datetime',
+            'last_token_refresh_at' => 'datetime',
+            'reset_password_expires_at' => 'datetime',
+            'reset_password_otp_expires_at' => 'datetime',
+            'reset_password_otp_last_sent_at' => 'datetime',
+            'failed_login_attempts' => 'integer',
+            'reset_password_otp_attempts' => 'integer',
+            'reset_password_otp_resend_count' => 'integer',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
         ];
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Role::class,
+            'role_user',
+            'user_id',
+            'role_id'
+        );
+    }
+
+    public function getAuthPassword(): string
+    {
+        return (string) $this->password_hash;
+    }
+
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims(): array
+    {
+        return [];
     }
 }

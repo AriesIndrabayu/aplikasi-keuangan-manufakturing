@@ -25,21 +25,61 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'nip' => fake()->optional()->numerify('################'),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+
+            'password_hash' => static::$password ??= Hash::make('password'),
+
+            'is_developer' => false,
+
+            'last_login_at' => null,
+            'last_failed_login_at' => null,
+            'failed_login_attempts' => 0,
+
+            'is_blocked' => false,
+            'blocked_until' => null,
+
             'remember_token' => Str::random(10),
+            'last_token_refresh_at' => null,
+
+            /*
+             * ECRT akan dihasilkan oleh UserIntegrityService.
+             * Factory tidak membuat signature secara langsung.
+             */
+            'ecrt' => '',
+
+            'developer_seed' => null,
+
+            'reset_password_token' => null,
+            'reset_password_expires_at' => null,
+            'reset_password_otp' => null,
+            'reset_password_otp_expires_at' => null,
+            'reset_password_otp_attempts' => 0,
+            'reset_password_otp_resend_count' => 0,
+            'reset_password_otp_last_sent_at' => null,
+            'reset_password_device_fingerprint' => null,
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Indicate that the user is a developer.
      */
-    public function unverified(): static
+    public function developer(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'is_developer' => true,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is blocked.
+     */
+    public function blocked(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_blocked' => true,
+            'blocked_until' => now()->addHour(),
         ]);
     }
 }

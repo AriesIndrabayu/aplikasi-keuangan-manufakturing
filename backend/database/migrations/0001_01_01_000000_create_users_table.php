@@ -12,28 +12,65 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
+            // Final ERD:
+            // INT(11) AUTO_INCREMENT PRIMARY KEY
+            // Bukan BIGINT UNSIGNED.
+            $table->integer('id', true);
 
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
+            $table->string('nip', 50)->nullable();
+            $table->string('name', 150);
+            $table->string('email', 150)->unique();
+            $table->string('password_hash', 255);
 
-        Schema::create('sessions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->longText('payload');
-            $table->integer('last_activity')->index();
+            // Developer / security
+            $table->boolean('is_developer')
+                ->default(false);
+
+            $table->dateTime('last_login_at')->nullable();
+            $table->dateTime('last_failed_login_at')->nullable();
+
+            $table->integer('failed_login_attempts')
+                ->default(0);
+
+            $table->boolean('is_blocked')
+                ->default(false);
+
+            $table->dateTime('blocked_until')->nullable();
+
+            $table->string('remember_token', 255)->nullable();
+            $table->dateTime('last_token_refresh_at')->nullable();
+
+            // Application security / integrity
+            $table->text('ecrt');
+
+            // Final ERD timestamp specification
+            $table->dateTime('created_at')
+                ->useCurrent();
+
+            $table->dateTime('updated_at')
+                ->useCurrent();
+
+            // Developer bootstrap
+            $table->string('developer_seed', 64)->nullable();
+
+            // Password reset
+            $table->string('reset_password_token', 255)->nullable();
+            $table->dateTime('reset_password_expires_at')->nullable();
+
+            $table->string('reset_password_otp', 250)->nullable();
+            $table->dateTime('reset_password_otp_expires_at')->nullable();
+
+            $table->integer('reset_password_otp_attempts')
+                ->default(0);
+
+            $table->integer('reset_password_otp_resend_count')
+                ->default(0);
+
+            $table->dateTime('reset_password_otp_last_sent_at')
+                ->nullable();
+
+            $table->string('reset_password_device_fingerprint', 255)
+                ->nullable();
         });
     }
 
@@ -43,7 +80,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('sessions');
     }
 };
