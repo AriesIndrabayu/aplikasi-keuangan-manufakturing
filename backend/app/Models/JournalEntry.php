@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -19,11 +20,44 @@ class JournalEntry extends Model
         'reversal_of_id' => 'integer', 'posted_by' => 'integer',
     ];
 
-    public function accountingPeriod(): BelongsTo { return $this->belongsTo(AccountingPeriod::class); }
-    public function lines(): HasMany { return $this->hasMany(JournalLine::class); }
-    public function postedBy(): BelongsTo { return $this->belongsTo(User::class, 'posted_by'); }
-    public function reversedJournal(): BelongsTo { return $this->belongsTo(self::class, 'reversal_of_id'); }
-    public function reversal(): HasOne { return $this->hasOne(self::class, 'reversal_of_id'); }
-    public function cashBankTransaction(): HasOne { return $this->hasOne(CashBankTransaction::class); }
-    public function cashBankTransfer(): HasOne { return $this->hasOne(CashBankTransfer::class); }
+    public function accountingPeriod(): BelongsTo
+    {
+        return $this->belongsTo(AccountingPeriod::class);
+    }
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(JournalLine::class);
+    }
+
+    public function postedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'posted_by');
+    }
+
+    public function reversalOf(): BelongsTo
+    {
+        return $this->belongsTo(
+            self::class,
+            'reversal_of_id'
+        );
+    }
+
+    public function reversal(): HasOne
+    {
+        return $this->hasOne(
+            self::class,
+            'reversal_of_id'
+        );
+    }
+
+    public function cashBankTransaction(): HasOne
+    {
+        return $this->hasOne(CashBankTransaction::class);
+    }
+
+    public function cashBankTransfer(): HasOne
+    {
+        return $this->hasOne(CashBankTransfer::class);
+    }
 }

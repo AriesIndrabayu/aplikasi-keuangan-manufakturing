@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
@@ -93,5 +94,20 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims(): array
     {
         return [];
+    }
+
+    public function postedJournalEntries(): HasMany
+    {
+        return $this->hasMany(JournalEntry::class, 'posted_by');
+    }
+
+    public function postedCashBankTransactions(): HasMany
+    {
+        return $this->hasMany(CashBankTransaction::class, 'posted_by');
+    }
+
+    public function postedCashBankTransfers(): HasMany
+    {
+        return $this->hasMany(CashBankTransfer::class, 'posted_by');
     }
 }

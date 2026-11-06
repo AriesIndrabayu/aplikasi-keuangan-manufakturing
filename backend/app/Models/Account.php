@@ -151,4 +151,9 @@ class Account extends Model
     {
         return self::ACCOUNT_CODE_PREFIX_MAP[$accountType] ?? null;
     }
+
+    public function journalLines(): HasMany
+    {
+        return $this->hasMany(JournalLine::class);
+    }
 }
