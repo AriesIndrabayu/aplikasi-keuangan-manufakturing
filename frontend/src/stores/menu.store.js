@@ -23,6 +23,46 @@ const MENU_CONFIG = {
     icon: "list-ul",
     to: "/administration/menus",
   },
+
+  MASTER_KEUANGAN: {
+    icon: "cash-stack",
+  },
+  CHART_OF_ACCOUNTS: {
+    icon: "diagram-3",
+    to: "/financial-masters/accounts",
+  },
+  COST_CENTERS: {
+    icon: "bullseye",
+    to: "/financial-masters/cost-centers",
+  },
+  DEPARTMENTS: {
+    icon: "diagram-2",
+    to: "/financial-masters/departments",
+  },
+  CASH_BANK_ACCOUNTS: {
+    icon: "bank",
+    to: "/financial-masters/cash-bank-accounts",
+  },
+  TAX_CODES: {
+    icon: "receipt",
+    to: "/financial-masters/tax-codes",
+  },
+  VENDORS: {
+    icon: "truck",
+    to: "/financial-masters/vendors",
+  },
+  CUSTOMERS: {
+    icon: "people",
+    to: "/financial-masters/customers",
+  },
+  FISCAL_YEARS: {
+    icon: "calendar-range",
+    to: "/financial-masters/fiscal-years",
+  },
+  ACCOUNTING_PERIODS: {
+    icon: "calendar-day",
+    to: "/financial-masters/accounting-periods",
+  },
 };
 
 const SECTION_CONFIG = {
@@ -31,6 +71,16 @@ const SECTION_CONFIG = {
   USERS: "MODUL SISTEM",
   ROLES: "MODUL SISTEM",
   MENUS: "MODUL SISTEM",
+  MASTER_KEUANGAN: "MODUL SISTEM",
+  CHART_OF_ACCOUNTS: "MODUL SISTEM",
+  COST_CENTERS: "MODUL SISTEM",
+  DEPARTMENTS: "MODUL SISTEM",
+  CASH_BANK_ACCOUNTS: "MODUL SISTEM",
+  TAX_CODES: "MODUL SISTEM",
+  VENDORS: "MODUL SISTEM",
+  CUSTOMERS: "MODUL SISTEM",
+  FISCAL_YEARS: "MODUL SISTEM",
+  ACCOUNTING_PERIODS: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {
