@@ -63,6 +63,13 @@ const MENU_CONFIG = {
     icon: "calendar-day",
     to: "/financial-masters/accounting-periods",
   },
+  CASH_MANAGEMENT: {
+    icon: "arrow-left-right",
+  },
+  DOCUMENT_SEQUENCES: {
+    icon: "123",
+    to: "/cash-management/document-sequences",
+  },
 };
 
 const SECTION_CONFIG = {
@@ -81,6 +88,8 @@ const SECTION_CONFIG = {
   CUSTOMERS: "MODUL SISTEM",
   FISCAL_YEARS: "MODUL SISTEM",
   ACCOUNTING_PERIODS: "MODUL SISTEM",
+  CASH_MANAGEMENT: "MODUL SISTEM",
+  DOCUMENT_SEQUENCES: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {

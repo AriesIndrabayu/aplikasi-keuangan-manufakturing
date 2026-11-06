@@ -26,6 +26,7 @@ import VendorsView from "../views/financial-masters/VendorsView.vue";
 import CustomersView from "../views/financial-masters/CustomersView.vue";
 import FiscalYearsView from "../views/financial-masters/FiscalYearsView.vue";
 import AccountingPeriodsView from "../views/financial-masters/AccountingPeriodsView.vue";
+import DocumentSequencesView from "../views/cash-management/DocumentSequencesView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -148,6 +149,7 @@ const routes = [
           menuRouteName: "api.v1.menus.index",
         },
       },
+      // Master Keuangan (FR-MST)
       {
         path: "financial-masters/accounts",
         name: "accounts",
@@ -245,6 +247,18 @@ const routes = [
           requiresAuth: true,
           permission: "accounting_periods.view",
           menuRouteName: "api.v1.accounting-periods.index",
+        },
+      },
+      // Cash Management (FR-CM)
+      {
+        path: "cash-management/document-sequences",
+        name: "document-sequences",
+        component: DocumentSequencesView,
+        meta: {
+          title: "Document Sequences",
+          requiresAuth: true,
+          permission: "document_sequences.view",
+          menuRouteName: "api.v1.document_sequences.index",
         },
       },
     ],

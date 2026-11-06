@@ -6,6 +6,8 @@ use App\Models\Menu;
 use App\Models\Permission;
 use App\Observers\MenuObserver;
 use App\Observers\PermissionObserver;
+use App\Repositories\CashManagement\Contracts\DocumentSequenceRepositoryInterface;
+use App\Repositories\CashManagement\DocumentSequenceRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Permission\Contracts\PermissionRepositoryInterface;
 use App\Repositories\Permission\PermissionRepository;
@@ -18,6 +20,8 @@ use App\Services\Authentication\Contracts\PasswordResetServiceInterface;
 use App\Services\Authentication\PasswordResetService;
 use App\Services\Authorization\AuthorizationService;
 use App\Services\Authorization\Contracts\AuthorizationServiceInterface;
+use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
+use App\Services\CashManagement\DocumentSequenceService;
 use App\Services\Master\AccountingPeriodService;
 use App\Services\Master\AccountService;
 use App\Services\Master\CashBankAccountService;
@@ -165,6 +169,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             AccountingPeriodServiceInterface::class,
             AccountingPeriodService::class
+        );
+
+        // Cash Management (FR-CM)
+        $this->app->bind(
+            DocumentSequenceRepositoryInterface::class,
+            DocumentSequenceRepository::class
+        );
+
+        $this->app->bind(
+            DocumentSequenceServiceInterface::class,
+            DocumentSequenceService::class
         );
 
     }
