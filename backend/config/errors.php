@@ -173,4 +173,72 @@ return [
         'message' => 'Frontend origin tidak diizinkan.',
     ],
 
+    /*
+    |------------------------------------------------------------------
+    | COA
+    |------------------------------------------------------------------
+    */
+
+    'ACCOUNT_PARENT_INVALID' => [
+        'message' => 'Akun induk tidak ditemukan, tidak aktif, atau sudah dihapus.',
+    ],
+
+    'ACCOUNT_HIERARCHY_CYCLE' => [
+        'message' => 'Perubahan akun induk akan membentuk siklus hierarki COA.',
+    ],
+
+    'ACCOUNT_HAS_ACTIVE_CHILDREN' => [
+        'message' => 'Akun tidak dapat dihapus karena masih memiliki akun anak aktif.',
+    ],
+
+    'ACCOUNT_HAS_CHILDREN' => [
+        'message' => 'Akun tidak dapat dihapus permanen karena masih memiliki akun anak.',
+    ],
+
+    'ACCOUNT_IN_USE' => [
+        'message' => 'Akun tidak dapat dihapus karena masih digunakan oleh master atau transaksi lain.',
+    ],
+
+    'ACCOUNT_NORMAL_BALANCE_INVALID' => [
+        'message' => 'Normal balance tidak sesuai dengan jenis akun.',
+    ],
+
+    'ACCOUNT_REPORT_MAPPING_INVALID' => [
+        'message' => 'Report mapping tidak sesuai dengan jenis akun.',
+    ],
+
+    'ACCOUNT_PARENT_CLASSIFICATION_INVALID' => [
+        'message' => 'Klasifikasi akun tidak sesuai dengan akun induknya.',
+    ],
+
+    'ACCOUNT_CODE_FORMAT_INVALID' => [
+        'message' => 'Format kode akun harus terdiri dari empat digit dan mengikuti struktur COA.',
+    ],
+
+    'ACCOUNT_CODE_PREFIX_INVALID' => [
+        'message' => 'Digit pertama kode akun tidak sesuai dengan jenis akun.',
+    ],
+
+    'ACCOUNT_CODE_HIERARCHY_INVALID' => [
+        'message' => 'Kode akun tidak sesuai dengan tingkat hierarki akun induknya.',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cash & Bank Account
+    |--------------------------------------------------------------------------
+    */
+
+    'CASH_BANK_ACCOUNT_COA_INVALID' => [
+        'message' => 'COA harus berupa akun Asset aktif level 4 (posting account).',
+    ],
+
+    'CASH_BANK_ACCOUNT_COA_ALREADY_USED' => [
+        'message' => 'COA sudah digunakan oleh Cash & Bank Account lain.',
+    ],
+
+    'CASH_BANK_ACCOUNT_BANK_DETAILS_REQUIRED' => [
+        'message' => 'Nama bank dan nomor rekening wajib diisi untuk kategori Bank.',
+    ],
+
 ];

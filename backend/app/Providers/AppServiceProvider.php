@@ -18,6 +18,24 @@ use App\Services\Authentication\Contracts\PasswordResetServiceInterface;
 use App\Services\Authentication\PasswordResetService;
 use App\Services\Authorization\AuthorizationService;
 use App\Services\Authorization\Contracts\AuthorizationServiceInterface;
+use App\Services\Master\AccountingPeriodService;
+use App\Services\Master\AccountService;
+use App\Services\Master\CashBankAccountService;
+use App\Services\Master\Contracts\AccountingPeriodServiceInterface;
+use App\Services\Master\Contracts\AccountServiceInterface;
+use App\Services\Master\Contracts\CashBankAccountServiceInterface;
+use App\Services\Master\Contracts\CostCenterServiceInterface;
+use App\Services\Master\Contracts\CustomerServiceInterface;
+use App\Services\Master\Contracts\DepartmentServiceInterface;
+use App\Services\Master\Contracts\FiscalYearServiceInterface;
+use App\Services\Master\Contracts\TaxCodeServiceInterface;
+use App\Services\Master\Contracts\VendorServiceInterface;
+use App\Services\Master\CostCenterService;
+use App\Services\Master\CustomerService;
+use App\Services\Master\DepartmentService;
+use App\Services\Master\FiscalYearService;
+use App\Services\Master\TaxCodeService;
+use App\Services\Master\VendorService;
 use App\Services\Menu\Contracts\CurrentUserMenuServiceInterface;
 use App\Services\Menu\Contracts\MenuRoleServiceInterface;
 use App\Services\Menu\Contracts\MenuServiceInterface;
@@ -106,6 +124,47 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             AuthorizationServiceInterface::class,
             AuthorizationService::class
+        );
+
+        // Master Services Binding
+        $this->app->bind(
+            AccountServiceInterface::class,
+            AccountService::class
+        );
+
+        $this->app->bind(
+            CostCenterServiceInterface::class,
+            CostCenterService::class
+        );
+
+        $this->app->bind(
+            DepartmentServiceInterface::class,
+            DepartmentService::class
+        );
+
+        $this->app->bind(
+            CashBankAccountServiceInterface::class,
+            CashBankAccountService::class
+        );
+        $this->app->bind(
+            TaxCodeServiceInterface::class,
+            TaxCodeService::class
+        );
+        $this->app->bind(
+            VendorServiceInterface::class,
+            VendorService::class
+        );
+        $this->app->bind(
+            CustomerServiceInterface::class,
+            CustomerService::class
+        );
+        $this->app->bind(
+            FiscalYearServiceInterface::class,
+            FiscalYearService::class
+        );
+        $this->app->bind(
+            AccountingPeriodServiceInterface::class,
+            AccountingPeriodService::class
         );
 
     }

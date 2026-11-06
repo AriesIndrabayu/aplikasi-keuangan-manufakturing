@@ -17,6 +17,15 @@ import ProfileView from "../views/auth/ProfileView.vue";
 import UsersView from "../views/administration/UsersView.vue";
 import RolesView from "../views/administration/RolesView.vue";
 import MenusView from "../views/administration/MenusView.vue";
+import AccountsView from "../views/financial-masters/AccountsView.vue";
+import CostCentersView from "../views/financial-masters/CostCentersView.vue";
+import DepartmentsView from "../views/financial-masters/DepartmentsView.vue";
+import CashBankAccountsView from "../views/financial-masters/CashBankAccountsView.vue";
+import TaxCodesView from "../views/financial-masters/TaxCodesView.vue";
+import VendorsView from "../views/financial-masters/VendorsView.vue";
+import CustomersView from "../views/financial-masters/CustomersView.vue";
+import FiscalYearsView from "../views/financial-masters/FiscalYearsView.vue";
+import AccountingPeriodsView from "../views/financial-masters/AccountingPeriodsView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -137,6 +146,105 @@ const routes = [
           requiresAuth: true,
           permission: "menus.view",
           menuRouteName: "api.v1.menus.index",
+        },
+      },
+      {
+        path: "financial-masters/accounts",
+        name: "accounts",
+        component: AccountsView,
+        meta: {
+          title: "Chart of Accounts",
+          requiresAuth: true,
+          permission: "accounts.view",
+          menuRouteName: "api.v1.accounts.index",
+        },
+      },
+      {
+        path: "financial-masters/cost-centers",
+        name: "cost-centers",
+        component: CostCentersView,
+        meta: {
+          title: "Cost Center",
+          requiresAuth: true,
+          permission: "cost_centers.view",
+          menuRouteName: "api.v1.cost_centers.index",
+        },
+      },
+      {
+        path: "financial-masters/departments",
+        name: "departments",
+        component: DepartmentsView,
+        meta: {
+          title: "Department",
+          requiresAuth: true,
+          permission: "departments.view",
+          menuRouteName: "api.v1.departments.index",
+        },
+      },
+      {
+        path: "financial-masters/cash-bank-accounts",
+        name: "cash-bank-accounts",
+        component: CashBankAccountsView,
+        meta: {
+          title: "Cash & Bank Account",
+          requiresAuth: true,
+          permission: "cash_bank_accounts.view",
+          menuRouteName: "api.v1.cash_bank_accounts.index",
+        },
+      },
+      {
+        path: "financial-masters/tax-codes",
+        name: "tax-codes",
+        component: TaxCodesView,
+        meta: {
+          title: "Tax Code",
+          requiresAuth: true,
+          permission: "tax_codes.view",
+          menuRouteName: "api.v1.tax_codes.index",
+        },
+      },
+      {
+        path: "financial-masters/vendors",
+        name: "vendors",
+        component: VendorsView,
+        meta: {
+          title: "Vendor",
+          requiresAuth: true,
+          permission: "vendors.view",
+          menuRouteName: "api.v1.vendors.index",
+        },
+      },
+      {
+        path: "financial-masters/customers",
+        name: "customers",
+        component: CustomersView,
+        meta: {
+          title: "Customer",
+          requiresAuth: true,
+          permission: "customers.view",
+          menuRouteName: "api.v1.customers.index",
+        },
+      },
+      {
+        path: "financial-masters/fiscal-years",
+        name: "fiscal-years",
+        component: FiscalYearsView,
+        meta: {
+          title: "Fiscal Year",
+          requiresAuth: true,
+          permission: "fiscal_years.view",
+          menuRouteName: "api.v1.fiscal-years.index",
+        },
+      },
+      {
+        path: "financial-masters/accounting-periods",
+        name: "accounting-periods",
+        component: AccountingPeriodsView,
+        meta: {
+          title: "Accounting Period",
+          requiresAuth: true,
+          permission: "accounting_periods.view",
+          menuRouteName: "api.v1.accounting-periods.index",
         },
       },
     ],

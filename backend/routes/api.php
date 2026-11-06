@@ -43,6 +43,22 @@ Route::prefix('v1')
         require __DIR__.'/api/menus.php';
         require __DIR__.'/api/permissions.php';
         require __DIR__.'/api/role-permissions.php';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Master Keuangan (FR-MST)
+        |--------------------------------------------------------------------------
+        */
+
+        require __DIR__.'/api/master/accounts.php';
+        require __DIR__.'/api/master/cost-centers.php';
+        require __DIR__.'/api/master/departments.php';
+        require __DIR__.'/api/master/cash-bank-accounts.php';
+        require __DIR__.'/api/master/tax-codes.php';
+        require __DIR__.'/api/master/vendors.php';
+        require __DIR__.'/api/master/customers.php';
+        require __DIR__.'/api/master/fiscal-years.php';
+        require __DIR__.'/api/master/accounting-periods.php';
     });
 
 /*
