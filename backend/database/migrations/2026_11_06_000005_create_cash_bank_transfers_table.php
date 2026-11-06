@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
-    public function up(): void {
+return new class extends Migration
+{
+    public function up(): void
+    {
         Schema::create('cash_bank_transfers', function (Blueprint $table) {
             $table->id();
             $table->string('document_number', 40)->unique();
@@ -28,9 +30,11 @@ return new class extends Migration {
             $table->index(['destination_account_id', 'transaction_date'], 'idx_cash_bank_transfers_destination_date');
             $table->index('accounting_period_id', 'idx_cash_bank_transfers_period');
             $table->foreign('posted_by')->references('id')->on('users')->restrictOnDelete();
-            $table->check('`amount` > 0', 'chk_cash_bank_transfers_amount_positive');
-            $table->check('`source_account_id` <> `destination_account_id`', 'chk_cash_bank_transfers_different_accounts');
         });
     }
-    public function down(): void { Schema::dropIfExists('cash_bank_transfers'); }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('cash_bank_transfers');
+    }
 };
