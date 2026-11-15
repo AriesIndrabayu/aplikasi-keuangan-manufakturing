@@ -27,6 +27,7 @@ import CustomersView from "../views/financial-masters/CustomersView.vue";
 import FiscalYearsView from "../views/financial-masters/FiscalYearsView.vue";
 import AccountingPeriodsView from "../views/financial-masters/AccountingPeriodsView.vue";
 import DocumentSequencesView from "../views/cash-management/DocumentSequencesView.vue";
+import CashBankTransactionsView from "../views/cash-management/CashBankTransactionsView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -259,6 +260,17 @@ const routes = [
           requiresAuth: true,
           permission: "document_sequences.view",
           menuRouteName: "api.v1.document_sequences.index",
+        },
+      },
+      {
+        path: "cash-management/cash-bank-transactions",
+        name: "cash-bank-transactions",
+        component: CashBankTransactionsView,
+        meta: {
+          title: "Cash Bank Transactions",
+          requiresAuth: true,
+          permission: "cash_bank_transactions.view",
+          menuRouteName: "api.v1.cash_bank_transactions.index",
         },
       },
     ],

@@ -241,4 +241,57 @@ return [
         'message' => 'Nama bank dan nomor rekening wajib diisi untuk kategori Bank.',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cash & Bank Transaction
+    |--------------------------------------------------------------------------
+    */
+    'CASH_BANK_TRANSACTION_AMOUNT_INVALID' => [
+        'message' => 'Nominal transaksi harus lebih besar dari nol.',
+    ],
+
+    'CASH_BANK_TRANSACTION_TYPE_INVALID' => [
+        'message' => 'Jenis transaksi tidak valid.',
+    ],
+
+    'CASH_BANK_TRANSACTION_ACCOUNT_INVALID' => [
+        'message' => 'Akun kas/bank tidak aktif atau kategorinya tidak sesuai.',
+    ],
+
+    'CASH_BANK_TRANSACTION_CONTRA_ACCOUNT_INVALID' => [
+        'message' => 'Akun lawan harus berupa COA aktif level 4.',
+    ],
+
+    'CASH_BANK_TRANSACTION_NOT_DRAFT' => [
+        'message' => 'Hanya transaksi draft yang dapat diubah atau dihapus.',
+    ],
+
+    'ACCOUNTING_PERIOD_NOT_OPEN' => [
+        'message' => 'Tidak ditemukan periode akuntansi terbuka untuk tanggal transaksi.',
+    ],
+
+    'ACCOUNTING_PERIOD_OVERLAPPING' => [
+        'message' => 'Terdapat lebih dari satu periode akuntansi yang mencakup tanggal transaksi.',
+    ],
+
+    'CASH_BANK_TRANSACTION_NOT_TRASHED' => [
+        'message' => 'Transaksi tidak ditemukan dalam daftar transaksi terhapus.',
+    ],
+
+    'CASH_BANK_TRANSACTION_HAS_JOURNAL' => [
+        'message' => 'Transaksi memiliki referensi jurnal sehingga tidak boleh dihapus permanen atau dipulihkan melalui mekanisme ini.',
+    ],
+
+    'CASH_BANK_TRANSACTION_NOT_POSTED' => [
+        'message' => 'Transaksi belum berstatus posted.',
+    ],
+
+    'CASH_BANK_TRANSACTION_ALREADY_REVERSED' => [
+        'message' => 'Transaksi sudah pernah direversal.',
+    ],
+
+    'CASH_BANK_TRANSACTION_JOURNAL_INVALID' => [
+        'message' => 'Jurnal asal tidak valid atau tidak ditemukan.',
+    ],
+
 ];

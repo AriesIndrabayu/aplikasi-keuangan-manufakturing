@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
 const props = defineProps({
   modelValue: {
@@ -42,12 +42,95 @@ const props = defineProps({
 
 const emit = defineEmits(["update:modelValue"]);
 
-const selectId = computed(() => {
-  return props.name || `form-select-${Math.random().toString(36).slice(2, 9)}`;
+const isOpen = ref(false);
+const searchQuery = ref("");
+const highlightedIndex = ref(0);
+
+const selectId = computed(
+  () => props.name || `form-select-${Math.random().toString(36).slice(2, 9)}`,
+);
+
+const selectedOption = computed(
+  () =>
+    props.options.find(
+      (option) => String(option.value) === String(props.modelValue),
+    ) ?? null,
+);
+
+const filteredOptions = computed(() => {
+  const keyword = searchQuery.value.trim().toLocaleLowerCase("id-ID");
+  if (!keyword) return props.options;
+
+  return props.options.filter((option) =>
+    String(option.label ?? "")
+      .toLocaleLowerCase("id-ID")
+      .includes(keyword),
+  );
 });
 
-function handleChange(event) {
-  emit("update:modelValue", event.target.value);
+watch(searchQuery, () => {
+  highlightedIndex.value = 0;
+});
+
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) closeDropdown();
+  },
+);
+
+function openDropdown() {
+  if (props.disabled) return;
+  searchQuery.value = "";
+  highlightedIndex.value = 0;
+  isOpen.value = true;
+}
+
+function closeDropdown() {
+  isOpen.value = false;
+  searchQuery.value = "";
+}
+
+function chooseOption(option) {
+  emit("update:modelValue", option.value);
+  closeDropdown();
+}
+
+function handleBlur() {
+  // Memberi kesempatan event klik opsi diproses sebelum dropdown ditutup.
+  setTimeout(() => {
+    closeDropdown();
+  }, 120);
+}
+
+function handleKeydown(event) {
+  if (event.key === "Escape") {
+    closeDropdown();
+    return;
+  }
+
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    if (!isOpen.value) {
+      openDropdown();
+      return;
+    }
+    highlightedIndex.value = Math.min(
+      highlightedIndex.value + 1,
+      filteredOptions.value.length - 1,
+    );
+  }
+
+  if (event.key === "ArrowUp" && isOpen.value) {
+    event.preventDefault();
+    highlightedIndex.value = Math.max(highlightedIndex.value - 1, 0);
+  }
+
+  if (event.key === "Enter" && isOpen.value) {
+    event.preventDefault();
+    const option = filteredOptions.value[highlightedIndex.value];
+    if (option) chooseOption(option);
+  }
 }
 </script>
 
@@ -55,43 +138,85 @@ function handleChange(event) {
   <div class="form-select">
     <label v-if="label" class="form-select__label" :for="selectId">
       {{ label }}
-
       <span v-if="required" class="form-select__required" aria-hidden="true">
         *
       </span>
     </label>
 
-    <select
-      :id="selectId"
-      :name="name || undefined"
-      :value="modelValue"
-      :disabled="disabled"
-      :required="required"
-      :aria-invalid="error ? 'true' : 'false'"
-      :aria-describedby="
-        error ? `${selectId}-error` : hint ? `${selectId}-hint` : undefined
-      "
-      class="form-select__control"
-      :class="{ 'form-select__control--error': error }"
-      @change="handleChange"
-    >
-      <option value="" disabled>
-        {{ placeholder }}
-      </option>
+    <div class="form-select__combobox" :class="{ 'is-open': isOpen }">
+      <input
+        :id="selectId"
+        type="text"
+        :name="name || undefined"
+        :value="isOpen ? searchQuery : (selectedOption?.label ?? '')"
+        :placeholder="isOpen ? 'Ketik untuk mencari...' : placeholder"
+        :disabled="disabled"
+        :required="required && !modelValue"
+        :aria-expanded="isOpen"
+        :aria-controls="`${selectId}-listbox`"
+        :aria-invalid="error ? 'true' : 'false'"
+        :aria-describedby="
+          error ? `${selectId}-error` : hint ? `${selectId}-hint` : undefined
+        "
+        role="combobox"
+        aria-autocomplete="list"
+        autocomplete="off"
+        class="form-select__control"
+        :class="{ 'form-select__control--error': error }"
+        @focus="openDropdown"
+        @click="openDropdown"
+        @input="searchQuery = $event.target.value"
+        @blur="handleBlur"
+        @keydown="handleKeydown"
+      />
 
-      <option
-        v-for="option in options"
-        :key="option.value"
-        :value="option.value"
+      <button
+        type="button"
+        class="form-select__toggle"
+        tabindex="-1"
+        :disabled="disabled"
+        aria-label="Buka pilihan"
+        @mousedown.prevent
+        @click="isOpen ? closeDropdown() : openDropdown()"
       >
-        {{ option.label }}
-      </option>
-    </select>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" />
+        </svg>
+      </button>
+
+      <div
+        v-if="isOpen"
+        :id="`${selectId}-listbox`"
+        class="form-select__options"
+        role="listbox"
+      >
+        <button
+          v-for="(option, index) in filteredOptions"
+          :key="String(option.value)"
+          type="button"
+          role="option"
+          :aria-selected="String(option.value) === String(modelValue)"
+          class="form-select__option"
+          :class="{
+            'form-select__option--active': index === highlightedIndex,
+            'form-select__option--selected':
+              String(option.value) === String(modelValue),
+          }"
+          @mousedown.prevent="chooseOption(option)"
+          @mouseenter="highlightedIndex = index"
+        >
+          {{ option.label }}
+        </button>
+
+        <div v-if="!filteredOptions.length" class="form-select__empty">
+          Tidak ada pilihan yang cocok.
+        </div>
+      </div>
+    </div>
 
     <small v-if="error" :id="`${selectId}-error`" class="form-select__error">
       {{ error }}
     </small>
-
     <small v-else-if="hint" :id="`${selectId}-hint`" class="form-select__hint">
       {{ hint }}
     </small>
@@ -118,10 +243,15 @@ function handleChange(event) {
   color: #dc2626;
 }
 
+.form-select__combobox {
+  position: relative;
+  min-width: 0;
+}
+
 .form-select__control {
   width: 100%;
   min-height: 38px;
-  padding: 8px 34px 8px 11px;
+  padding: 8px 38px 8px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -134,7 +264,8 @@ function handleChange(event) {
     box-shadow 150ms ease;
 }
 
-.form-select__control:focus {
+.form-select__control:focus,
+.form-select__combobox.is-open .form-select__control {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
 }
@@ -149,9 +280,77 @@ function handleChange(event) {
   border-color: var(--color-danger);
 }
 
-.form-select__control--error:focus {
-  border-color: var(--color-danger);
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 12%);
+.form-select__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 36px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.form-select__toggle:disabled {
+  cursor: not-allowed;
+}
+
+.form-select__toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.form-select__options {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 14%);
+}
+
+.form-select__option {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.form-select__option:hover,
+.form-select__option--active {
+  background: var(--color-background);
+}
+
+.form-select__option--selected {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.form-select__empty {
+  padding: 10px;
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
 .form-select__hint,

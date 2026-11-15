@@ -70,6 +70,10 @@ const MENU_CONFIG = {
     icon: "123",
     to: "/cash-management/document-sequences",
   },
+  CASH_BANK_TRANSACTIONS: {
+    icon: "cash-coin",
+    to: "/cash-management/cash-bank-transactions",
+  },
 };
 
 const SECTION_CONFIG = {
@@ -90,6 +94,7 @@ const SECTION_CONFIG = {
   ACCOUNTING_PERIODS: "MODUL SISTEM",
   CASH_MANAGEMENT: "MODUL SISTEM",
   DOCUMENT_SEQUENCES: "MODUL SISTEM",
+  CASH_BANK_TRANSACTIONS: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {
