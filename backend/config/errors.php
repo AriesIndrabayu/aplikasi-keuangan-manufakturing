@@ -294,4 +294,38 @@ return [
         'message' => 'Jurnal asal tidak valid atau tidak ditemukan.',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cash & Bank Transfer
+    |--------------------------------------------------------------------------
+    */
+
+    'CASH_BANK_TRANSFER_AMOUNT_INVALID' => [
+        'message' => 'Nominal transfer harus lebih besar dari nol.',
+    ],
+    'CASH_BANK_TRANSFER_SAME_ACCOUNT' => [
+        'message' => 'Akun sumber dan tujuan tidak boleh sama.',
+    ],
+    'CASH_BANK_TRANSFER_ACCOUNT_INVALID' => [
+        'message' => 'Akun Kas/Bank atau COA tidak aktif/tidak valid.',
+    ],
+    'CASH_BANK_TRANSFER_NOT_DRAFT' => [
+        'message' => 'Hanya transfer draft yang dapat diubah atau dihapus.',
+    ],
+    'CASH_BANK_TRANSFER_HAS_JOURNAL' => [
+        'message' => 'Transfer sudah memiliki jurnal.',
+    ],
+    'CASH_BANK_TRANSFER_NOT_POSTED' => [
+        'message' => 'Hanya transfer posted yang dapat dibalik.',
+    ],
+    'CASH_BANK_TRANSFER_JOURNAL_INVALID' => [
+        'message' => 'Jurnal transfer tidak valid.',
+    ],
+    'CASH_BANK_TRANSFER_ALREADY_REVERSED' => [
+        'message' => 'Transfer sudah pernah dibalik.',
+    ],
+    'CASH_BANK_TRANSFER_NOT_TRASHED' => [
+        'message' => 'Transfer tidak ditemukan dalam daftar terhapus.',
+    ],
+
 ];

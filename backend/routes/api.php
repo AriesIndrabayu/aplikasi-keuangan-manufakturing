@@ -67,6 +67,7 @@ Route::prefix('v1')
         */
         require __DIR__.'/api/cash-management/document-sequences.php';
         require __DIR__.'/api/cash-management/cash-bank-transactions.php';
+        require __DIR__.'/api/cash-management/cash-bank-transfer.php';
     });
 
 /*
