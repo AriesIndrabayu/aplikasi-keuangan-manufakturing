@@ -182,24 +182,6 @@ class CashBankTransferRepository implements CashBankTransferRepositoryInterface
     }
 
     /**
-     * Membuat Journal Entry.
-     */
-    public function createJournalEntry(array $data): JournalEntry
-    {
-        return JournalEntry::query()->create($data);
-    }
-
-    /**
-     * Membuat Journal Lines untuk Journal Entry.
-     */
-    public function createJournalLines(
-        JournalEntry $journalEntry,
-        array $lines
-    ): void {
-        $journalEntry->lines()->createMany($lines);
-    }
-
-    /**
      * Mengambil Journal Entry beserta lines dan reversal
      * sekaligus mengunci record jurnal asal.
      */
@@ -232,16 +214,12 @@ class CashBankTransferRepository implements CashBankTransferRepositoryInterface
     }
 
     /**
-     * Mengubah jurnal asal dan transfer menjadi reversed.
+     * Mengubah status transaksi Cash Bank Transfer menjadi reversed.
+     * Status Journal Entry asal dikelola oleh JournalPostingService.
      */
     public function markAsReversed(
-        CashBankTransfer $transfer,
-        JournalEntry $originalJournal
+        CashBankTransfer $transfer
     ): CashBankTransfer {
-        $originalJournal->update([
-            'status' => 'reversed',
-        ]);
-
         $transfer->forceFill([
             'status' => 'reversed',
         ]);

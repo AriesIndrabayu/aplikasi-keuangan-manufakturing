@@ -12,6 +12,7 @@ use App\Models\CashBankTransaction;
 use App\Repositories\CashManagement\Contracts\CashBankTransactionRepositoryInterface;
 use App\Services\CashManagement\Contracts\CashBankTransactionServiceInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
+use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -21,6 +22,7 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
     public function __construct(
         private readonly CashBankTransactionRepositoryInterface $repository,
         private readonly DocumentSequenceServiceInterface $documentSequenceService,
+        private readonly JournalPostingServiceInterface $journalPostingService,
     ) {}
 
     /**
@@ -224,7 +226,6 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
             );
 
             // 7. Periksa Accounting Period berdasarkan tanggal transaksi.
-            //    Periode harus masih terbuka saat proses posting.
             $transactionDate = $transaction->transaction_date->format('Y-m-d');
 
             $period = $this->resolveAccountingPeriod($transactionDate);
@@ -266,32 +267,22 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
                 ''
             );
 
-            // 9. Buat nomor Journal Entry.
-            $journalNumber = $this->documentSequenceService
-                ->nextDocumentNumber(
-                    'JE',
-                    $transactionDate
-                );
-
             $postedBy = (int) auth('api')->id();
 
-            // 10. Buat Journal Entry dengan status posted.
-            $journalEntry = $this->repository->createJournalEntry([
-                'journal_number' => $journalNumber,
+            // 9. Buat Journal Entry dalam status draft.
+            // Nomor jurnal dan Accounting Period dikelola
+            // oleh JournalPostingService.
+            $journalEntry = $this->journalPostingService->createDraft([
                 'journal_date' => $transactionDate,
-                'accounting_period_id' => $period->id,
                 'source_type' => 'cash_bank_transaction',
                 'source_id' => $transaction->id,
                 'description' => $transaction->description
                     ?: $transaction->document_number,
-                'status' => 'posted',
-                'posted_at' => now(),
-                'posted_by' => $postedBy,
             ]);
 
-            // 11. Buat dua Journal Lines.
-            $this->repository->createJournalLines(
-                $journalEntry,
+            // 10. Tambahkan Journal Lines.
+            $this->journalPostingService->addLines(
+                (int) $journalEntry->id,
                 [
                     [
                         'account_id' => $debitAccountId,
@@ -308,20 +299,18 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
                 ]
             );
 
-            // 12. Pastikan jurnal seimbang.
-            $totalDebit = (float) $journalEntry->lines()->sum('debit');
-            $totalCredit = (float) $journalEntry->lines()->sum('credit');
+            // 11. Posting Journal Entry.
+            // Service melakukan validasi keseimbangan,
+            // validasi akun, validasi periode, dan perubahan status.
+            $postedJournal = $this->journalPostingService->post(
+                (int) $journalEntry->id,
+                $postedBy
+            );
 
-            if (round($totalDebit, 2) !== round($totalCredit, 2)) {
-                throw new RuntimeException(
-                    'Journal Entry tidak seimbang. Posting dibatalkan.'
-                );
-            }
-
-            // 13. Ubah transaksi menjadi posted.
+            // 12. Perbarui status transaksi Cash Bank.
             return $this->repository->markAsPosted(
                 $transaction,
-                (int) $journalEntry->id,
+                (int) $postedJournal->id,
                 $postedBy
             );
         }, 5);
@@ -330,9 +319,10 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
     /**
      * Membalik transaksi yang sudah diposting.
      *
-     * Tanggal reversal menggunakan tanggal sistem.
-     * Jurnal pembalik dibuat dengan posisi debit dan kredit
-     * yang berlawanan dari jurnal asal.
+     * Pembuatan jurnal reversal dan perubahan status jurnal asal
+     * dikelola oleh JournalPostingService.
+     *
+     * Status transaksi Cash Bank dikelola oleh Repository.
      */
     public function reverse(int $id): CashBankTransaction
     {
@@ -377,7 +367,7 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
                 );
             }
 
-            // Ini penting agar sebuah transaksi tidak bisa membalik jurnal milik transaksi lain.
+            // 5. Pastikan jurnal benar-benar milik transaksi ini.
             if (
                 $originalJournal->source_type !== 'cash_bank_transaction' ||
                 (int) $originalJournal->source_id !== (int) $transaction->id
@@ -388,7 +378,7 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
                 );
             }
 
-            // 5. Pastikan jurnal asal belum pernah dibalik.
+            // 6. Pastikan jurnal asal belum pernah dibalik.
             if ($originalJournal->reversal !== null) {
                 throw new BusinessException(
                     errorCode: 'CASH_BANK_TRANSACTION_ALREADY_REVERSED',
@@ -396,117 +386,30 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
                 );
             }
 
-            // 6. Pastikan jurnal asal memiliki detail.
-            if ($originalJournal->lines->isEmpty()) {
-                throw new BusinessException(
-                    errorCode: 'CASH_BANK_TRANSACTION_JOURNAL_INVALID',
-                    status: 422,
-                );
-            }
-
-            // 7. Tanggal reversal mengikuti tanggal sistem aplikasi.
-            $reversalDate = now()->toDateString();
-
-            // 8. Tentukan Accounting Period berdasarkan tanggal reversal.
-            $period = $this->resolveAccountingPeriod($reversalDate);
-
-            // 9. Siapkan Journal Lines dengan posisi debit dan kredit
-            //    yang dibalik dari jurnal asal.
-
-            // memastikan jurnal asal mempunyai nilai debit dan kredit yang valid sebelum membuat jurnal pembalik.
-            foreach ($originalJournal->lines as $line) {
-                $debit = (float) $line->debit;
-                $credit = (float) $line->credit;
-
-                if (
-                    $debit < 0 ||
-                    $credit < 0 ||
-                    ($debit > 0 && $credit > 0) ||
-                    ($debit == 0 && $credit == 0)
-                ) {
-                    throw new BusinessException(
-                        errorCode: 'CASH_BANK_TRANSACTION_JOURNAL_INVALID',
-                        status: 422,
-                    );
-                }
-            }
-
-            // validasi keseimbangan jurnal asal
-            $totalOriginalDebit = (float) $originalJournal->lines->sum('debit');
-            $totalOriginalCredit = (float) $originalJournal->lines->sum('credit');
-
-            if (
-                round($totalOriginalDebit, 2) !==
-                round($totalOriginalCredit, 2)
-            ) {
-                throw new BusinessException(
-                    errorCode: 'CASH_BANK_TRANSACTION_JOURNAL_INVALID',
-                    status: 422,
-                );
-            }
-
-            $reversalLines = $originalJournal->lines
-                ->map(function ($line) {
-                    return [
-                        'account_id' => (int) $line->account_id,
-                        'description' => $line->description,
-                        'debit' => number_format(
-                            (float) $line->credit,
-                            2,
-                            '.',
-                            ''
-                        ),
-                        'credit' => number_format(
-                            (float) $line->debit,
-                            2,
-                            '.',
-                            ''
-                        ),
-                    ];
-                })
-                ->values()
-                ->all();
-
-            // 10. Buat nomor jurnal pembalik.
-            $journalNumber = $this->documentSequenceService
-                ->nextDocumentNumber('JE', $reversalDate);
-
+            // 7. Identitas user yang melakukan reversal.
             $postedBy = (int) auth('api')->id();
 
-            // 11. Buat Journal Entry pembalik.
-            $reversalJournal = $this->repository->createJournalEntry([
-                'journal_number' => $journalNumber,
-                'journal_date' => $reversalDate,
-                'accounting_period_id' => $period->id,
-                'source_type' => 'cash_bank_transaction_reversal',
-                'source_id' => $transaction->id,
-                'description' => 'Reversal '.$originalJournal->journal_number,
-                'status' => 'posted',
-                'reversal_of_id' => $originalJournal->id,
-                'posted_at' => now(),
-                'posted_by' => $postedBy,
-            ]);
-
-            // 12. Simpan Journal Lines pembalik.
-            $this->repository->createJournalLines(
-                $reversalJournal,
-                $reversalLines
+            // 8. Buat dan posting jurnal reversal melalui
+            //    JournalPostingService.
+            //
+            //    Service ini bertanggung jawab atas:
+            //    - Validasi jurnal asal.
+            //    - Penentuan tanggal dan Accounting Period.
+            //    - Pembuatan nomor Journal Entry.
+            //    - Pembalikan debit dan kredit.
+            //    - Validasi keseimbangan jurnal.
+            //    - Posting jurnal reversal.
+            //    - Perubahan status jurnal asal menjadi reversed.
+            $this->journalPostingService->reverse(
+                (int) $originalJournal->id,
+                $postedBy,
+                'cash_bank_transaction_reversal',
+                (int) $transaction->id
             );
 
-            // 13. Validasi keseimbangan jurnal pembalik.
-            $totalDebit = (float) $reversalJournal->lines()->sum('debit');
-            $totalCredit = (float) $reversalJournal->lines()->sum('credit');
-
-            if (round($totalDebit, 2) !== round($totalCredit, 2)) {
-                throw new RuntimeException(
-                    'Journal Reversal tidak seimbang. Reversal dibatalkan.'
-                );
-            }
-
-            // 14. Tandai jurnal asal dan transaksi sebagai reversed.
+            // 9. Ubah status transaksi Cash Bank menjadi reversed.
             return $this->repository->markAsReversed(
-                $transaction,
-                $originalJournal
+                $transaction
             );
         }, 5);
     }

@@ -44,18 +44,10 @@ interface CashBankTransactionRepositoryInterface
 
     public function createForceDeleteAuditLog(array $data): void;
 
-    public function createJournalEntry(array $data): JournalEntry;
-
-    public function createJournalLines(
-        JournalEntry $journalEntry,
-        array $lines
-    ): void;
-
     public function findJournalEntryForUpdate(int $id): ?JournalEntry;
 
     public function markAsReversed(
-        CashBankTransaction $transaction,
-        JournalEntry $originalJournal
+        CashBankTransaction $transaction
     ): CashBankTransaction;
 
     public function markAsPosted(

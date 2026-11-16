@@ -12,6 +12,7 @@ use App\Models\CashBankTransfer;
 use App\Repositories\CashManagement\Contracts\CashBankTransferRepositoryInterface;
 use App\Services\CashManagement\Contracts\CashBankTransferServiceInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
+use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -21,6 +22,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
     public function __construct(
         private readonly CashBankTransferRepositoryInterface $repository,
         private readonly DocumentSequenceServiceInterface $documentSequenceService,
+        private readonly JournalPostingServiceInterface $journalPostingService,
     ) {}
 
     /**
@@ -268,64 +270,49 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 ''
             );
 
-            // 8. Buat nomor Journal Entry.
-            $journalNumber =
-                $this->documentSequenceService->nextDocumentNumber(
-                    'JE',
-                    $transactionDate
-                );
+            $description = $transfer->description
+                ?: $transfer->document_number;
 
             $postedBy = (int) auth('api')->id();
 
-            // 9. Buat Journal Entry.
-            $journalEntry = $this->repository->createJournalEntry([
-                'journal_number' => $journalNumber,
+            // 8. Buat Journal Entry dalam status draft.
+            $journalEntry = $this->journalPostingService->createDraft([
                 'journal_date' => $transactionDate,
-                'accounting_period_id' => $period->id,
                 'source_type' => 'cash_bank_transfer',
                 'source_id' => $transfer->id,
-                'description' => $transfer->description
-                    ?: $transfer->document_number,
-                'status' => 'posted',
-                'posted_at' => now(),
-                'posted_by' => $postedBy,
+                'description' => $description,
             ]);
 
-            // 10. Buat Journal Lines.
-            $this->repository->createJournalLines(
-                $journalEntry,
+            // 9. Tambahkan Journal Lines.
+            $this->journalPostingService->addLines(
+                (int) $journalEntry->id,
                 [
                     [
                         'account_id' => $destinationCoaId,
-                        'description' => $transfer->description
-                            ?: $transfer->document_number,
+                        'description' => $description,
                         'debit' => $amount,
                         'credit' => '0.00',
                     ],
                     [
                         'account_id' => $sourceCoaId,
-                        'description' => $transfer->description
-                            ?: $transfer->document_number,
+                        'description' => $description,
                         'debit' => '0.00',
                         'credit' => $amount,
                     ],
                 ]
             );
 
-            // 11. Pastikan jurnal seimbang.
-            $totalDebit = (float) $journalEntry->lines()->sum('debit');
-            $totalCredit = (float) $journalEntry->lines()->sum('credit');
+            // 10. Posting melalui JournalPostingService.
+            // Validasi keseimbangan dan periode dilakukan oleh service ini.
+            $postedJournal = $this->journalPostingService->post(
+                (int) $journalEntry->id,
+                $postedBy
+            );
 
-            if (round($totalDebit, 2) !== round($totalCredit, 2)) {
-                throw new RuntimeException(
-                    'Journal Entry transfer tidak seimbang. Posting dibatalkan.'
-                );
-            }
-
-            // 12. Tandai transfer sebagai posted.
+            // 11. Tandai transfer sebagai posted.
             return $this->repository->markAsPosted(
                 $transfer,
-                (int) $journalEntry->id,
+                (int) $postedJournal->id,
                 $postedBy
             );
         }, 5);
@@ -360,7 +347,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 3. Transfer harus memiliki jurnal.
+            // 4. Transfer harus memiliki jurnal.
             if ($transfer->journal_entry_id === null) {
                 throw new BusinessException(
                     errorCode: 'CASH_BANK_TRANSFER_JOURNAL_INVALID',
@@ -368,7 +355,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 4. Ambil dan kunci jurnal asal.
+            // 5. Ambil dan kunci jurnal asal.
             $originalJournal = $this->repository
                 ->findJournalEntryForUpdate(
                     (int) $transfer->journal_entry_id
@@ -384,7 +371,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 5. Pastikan jurnal memang milik transfer ini.
+            // 6. Pastikan jurnal memang milik transfer ini.
             if (
                 $originalJournal->source_type !== 'cash_bank_transfer' ||
                 (int) $originalJournal->source_id !== (int) $transfer->id
@@ -395,7 +382,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 6. Pastikan jurnal belum pernah dibalik.
+            // 7. Pastikan jurnal belum pernah dibalik.
             if ($originalJournal->reversal !== null) {
                 throw new BusinessException(
                     errorCode: 'CASH_BANK_TRANSFER_ALREADY_REVERSED',
@@ -403,7 +390,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 7. Validasi rekening dan COA transfer.
+            // 8. Validasi rekening dan COA transfer.
             $sourceAccountId = $transfer->sourceAccount?->account_id;
             $destinationAccountId = $transfer->destinationAccount?->account_id;
 
@@ -418,7 +405,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 8. Pastikan jurnal memiliki tepat dua baris.
+            // 9. Pastikan jurnal memiliki tepat dua baris.
             $originalLines = $originalJournal->lines;
 
             if ($originalLines->count() !== 2) {
@@ -428,7 +415,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 9. Validasi nominal dan struktur jurnal dengan BCMath.
+            // 10. Validasi nominal dan struktur jurnal dengan BCMath.
             $transferAmount = bcadd(
                 (string) $transfer->amount,
                 '0',
@@ -506,7 +493,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 10. Pastikan kedua baris jurnal sesuai dengan transfer.
+            // 11. Pastikan kedua baris jurnal sesuai dengan transfer.
             if (
                 ! $hasDestinationDebit ||
                 ! $hasSourceCredit ||
@@ -519,103 +506,19 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 11. Tanggal reversal menggunakan tanggal sistem.
-            $reversalDate = now()->toDateString();
-
-            $period = $this->resolveAccountingPeriod($reversalDate);
-
-            // 12. Siapkan baris jurnal pembalik.
-            // Debit dan kredit ditukar tanpa konversi float.
-            $reversalLines = $originalLines
-                ->map(function ($line) {
-                    return [
-                        'account_id' => (int) $line->account_id,
-                        'description' => $line->description,
-                        'debit' => bcadd(
-                            (string) $line->credit,
-                            '0',
-                            2
-                        ),
-                        'credit' => bcadd(
-                            (string) $line->debit,
-                            '0',
-                            2
-                        ),
-                    ];
-                })
-                ->values()
-                ->all();
-
-            // 13. Validasi keseimbangan jurnal pembalik.
-            $totalReversalDebit = '0.00';
-            $totalReversalCredit = '0.00';
-
-            foreach ($reversalLines as $line) {
-                $totalReversalDebit = bcadd(
-                    $totalReversalDebit,
-                    $line['debit'],
-                    2
-                );
-
-                $totalReversalCredit = bcadd(
-                    $totalReversalCredit,
-                    $line['credit'],
-                    2
-                );
-            }
-
-            if (
-                bccomp(
-                    $totalReversalDebit,
-                    $totalReversalCredit,
-                    2
-                ) !== 0 ||
-                bccomp(
-                    $totalReversalDebit,
-                    $transferAmount,
-                    2
-                ) !== 0
-            ) {
-                throw new BusinessException(
-                    errorCode: 'CASH_BANK_TRANSFER_JOURNAL_INVALID',
-                    status: 422,
-                );
-            }
-
-            // 14. Buat nomor jurnal pembalik.
-            $journalNumber =
-                $this->documentSequenceService->nextDocumentNumber(
-                    'JE',
-                    $reversalDate
-                );
-
+            // 12. Proses reversal melalui General Ledger.
             $postedBy = (int) auth('api')->id();
 
-            // 15. Buat Journal Entry pembalik.
-            $reversalJournal = $this->repository->createJournalEntry([
-                'journal_number' => $journalNumber,
-                'journal_date' => $reversalDate,
-                'accounting_period_id' => $period->id,
-                'source_type' => 'cash_bank_transfer_reversal',
-                'source_id' => $transfer->id,
-                'description' => 'Reversal '.$originalJournal->journal_number,
-                'status' => 'posted',
-                'reversal_of_id' => $originalJournal->id,
-                'posted_at' => now(),
-                'posted_by' => $postedBy,
-            ]);
-
-            // 16. Simpan Journal Lines pembalik.
-            $this->repository->createJournalLines(
-                $reversalJournal,
-                $reversalLines
+            $this->journalPostingService->reverse(
+                (int) $originalJournal->id,
+                $postedBy,
+                'cash_bank_transfer_reversal',
+                (int) $transfer->id
             );
 
-            // 17. Tandai jurnal asal dan transfer sebagai reversed.
-            return $this->repository->markAsReversed(
-                $transfer,
-                $originalJournal
-            );
+            // 13. Tandai transfer sebagai reversed.
+            // Status jurnal asal dikelola JournalPostingService.
+            return $this->repository->markAsReversed($transfer);
         }, 5);
     }
 

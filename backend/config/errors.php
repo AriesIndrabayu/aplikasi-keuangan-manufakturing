@@ -328,4 +328,50 @@ return [
         'message' => 'Transfer tidak ditemukan dalam daftar terhapus.',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | General Ledger - Journal Posting
+    |--------------------------------------------------------------------------
+    */
+
+    'JOURNAL_NOT_FOUND' => [
+        'message' => 'Journal Entry tidak ditemukan.',
+    ],
+
+    'JOURNAL_NOT_DRAFT' => [
+        'message' => 'Hanya Journal Entry berstatus draft yang dapat diposting atau diubah.',
+    ],
+
+    'JOURNAL_NOT_POSTED' => [
+        'message' => 'Journal Entry belum berstatus posted.',
+    ],
+
+    'JOURNAL_LINES_EMPTY' => [
+        'message' => 'Journal Entry harus memiliki minimal satu Journal Line.',
+    ],
+
+    'JOURNAL_LINE_INVALID' => [
+        'message' => 'Detail jurnal tidak valid. Setiap baris harus memiliki nominal debit atau kredit yang valid.',
+    ],
+
+    'JOURNAL_NOT_BALANCED' => [
+        'message' => 'Total debit dan kredit jurnal tidak seimbang.',
+    ],
+
+    'JOURNAL_ACCOUNT_INVALID' => [
+        'message' => 'Akun jurnal harus berupa COA aktif level 4.',
+    ],
+
+    'JOURNAL_PERIOD_NOT_OPEN' => [
+        'message' => 'Periode akuntansi jurnal tidak ditemukan atau sudah ditutup.',
+    ],
+
+    'JOURNAL_ALREADY_REVERSED' => [
+        'message' => 'Journal Entry sudah memiliki jurnal reversal.',
+    ],
+
+    'JOURNAL_REVERSAL_INVALID' => [
+        'message' => 'Jurnal reversal tidak sesuai dengan jurnal asal.',
+    ],
+
 ];

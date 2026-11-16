@@ -42,13 +42,6 @@ interface CashBankTransferRepositoryInterface
 
     public function forceDelete(CashBankTransfer $transfer): bool;
 
-    public function createJournalEntry(array $data): JournalEntry;
-
-    public function createJournalLines(
-        JournalEntry $journalEntry,
-        array $lines
-    ): void;
-
     public function findJournalEntryForUpdate(int $id): ?JournalEntry;
 
     public function markAsPosted(
@@ -58,7 +51,6 @@ interface CashBankTransferRepositoryInterface
     ): CashBankTransfer;
 
     public function markAsReversed(
-        CashBankTransfer $transfer,
-        JournalEntry $originalJournal
+        CashBankTransfer $transfer
     ): CashBankTransfer;
 }
