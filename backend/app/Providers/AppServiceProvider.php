@@ -6,7 +6,17 @@ use App\Models\Menu;
 use App\Models\Permission;
 use App\Observers\MenuObserver;
 use App\Observers\PermissionObserver;
+use App\Repositories\CashManagement\CashBankBalanceRepository;
+use App\Repositories\CashManagement\CashBankTransactionRepository;
+use App\Repositories\CashManagement\CashBankTransferRepository;
+use App\Repositories\CashManagement\Contracts\CashBankBalanceRepositoryInterface;
+use App\Repositories\CashManagement\Contracts\CashBankTransactionRepositoryInterface;
+use App\Repositories\CashManagement\Contracts\CashBankTransferRepositoryInterface;
+use App\Repositories\CashManagement\Contracts\DocumentSequenceRepositoryInterface;
+use App\Repositories\CashManagement\DocumentSequenceRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\GeneralLedger\Contracts\JournalPostingRepositoryInterface;
+use App\Repositories\GeneralLedger\JournalPostingRepository;
 use App\Repositories\Permission\Contracts\PermissionRepositoryInterface;
 use App\Repositories\Permission\PermissionRepository;
 use App\Repositories\RolePermission\Contracts\RolePermissionRepositoryInterface;
@@ -18,6 +28,16 @@ use App\Services\Authentication\Contracts\PasswordResetServiceInterface;
 use App\Services\Authentication\PasswordResetService;
 use App\Services\Authorization\AuthorizationService;
 use App\Services\Authorization\Contracts\AuthorizationServiceInterface;
+use App\Services\CashManagement\CashBankBalanceService;
+use App\Services\CashManagement\CashBankTransactionService;
+use App\Services\CashManagement\CashBankTransferService;
+use App\Services\CashManagement\Contracts\CashBankBalanceServiceInterface;
+use App\Services\CashManagement\Contracts\CashBankTransactionServiceInterface;
+use App\Services\CashManagement\Contracts\CashBankTransferServiceInterface;
+use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
+use App\Services\CashManagement\DocumentSequenceService;
+use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
+use App\Services\GeneralLedger\JournalPostingService;
 use App\Services\Master\AccountingPeriodService;
 use App\Services\Master\AccountService;
 use App\Services\Master\CashBankAccountService;
@@ -165,6 +185,60 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             AccountingPeriodServiceInterface::class,
             AccountingPeriodService::class
+        );
+
+        // Cash Management (FR-CM)
+        $this->app->bind(
+            DocumentSequenceRepositoryInterface::class,
+            DocumentSequenceRepository::class
+        );
+
+        $this->app->bind(
+            DocumentSequenceServiceInterface::class,
+            DocumentSequenceService::class
+        );
+
+        $this->app->bind(
+            CashBankTransactionRepositoryInterface::class,
+            CashBankTransactionRepository::class
+        );
+
+        $this->app->bind(
+            CashBankTransactionServiceInterface::class,
+            CashBankTransactionService::class
+        );
+
+        $this->app->bind(
+            CashBankTransferRepositoryInterface::class,
+            CashBankTransferRepository::class
+        );
+
+        $this->app->bind(
+            CashBankTransferServiceInterface::class,
+            CashBankTransferService::class
+        );
+
+        // General Ledger Repositories Binding
+        $this->app->bind(
+            JournalPostingRepositoryInterface::class,
+            JournalPostingRepository::class
+        );
+
+        // General Ledger Services Binding
+        $this->app->bind(
+            JournalPostingServiceInterface::class,
+            JournalPostingService::class
+        );
+
+        // Cash & Bank Balance
+        $this->app->bind(
+            CashBankBalanceRepositoryInterface::class,
+            CashBankBalanceRepository::class
+        );
+
+        $this->app->bind(
+            CashBankBalanceServiceInterface::class,
+            CashBankBalanceService::class
         );
 
     }

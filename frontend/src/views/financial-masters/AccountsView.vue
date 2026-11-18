@@ -606,9 +606,9 @@ function switchView(trashed) {
                 v-if="canRestore"
                 variant="secondary"
                 size="sm"
+                icon="bi bi-arrow-counterclockwise"
                 @click="openAction('restore', row)"
               >
-                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                 Pulihkan
               </AppButton>
 
@@ -616,9 +616,9 @@ function switchView(trashed) {
                 v-if="canForceDelete"
                 variant="danger"
                 size="sm"
+                icon="bi bi-trash3"
                 @click="openAction('forceDelete', row)"
               >
-                <i class="bi bi-trash3" aria-hidden="true"></i>
                 Hapus Permanen
               </AppButton>
             </template>

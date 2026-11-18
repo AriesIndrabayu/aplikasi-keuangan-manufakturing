@@ -59,6 +59,16 @@ Route::prefix('v1')
         require __DIR__.'/api/master/customers.php';
         require __DIR__.'/api/master/fiscal-years.php';
         require __DIR__.'/api/master/accounting-periods.php';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Cash Management (FR-CM)
+        |--------------------------------------------------------------------------
+        */
+        require __DIR__.'/api/cash-management/document-sequences.php';
+        require __DIR__.'/api/cash-management/cash-bank-transactions.php';
+        require __DIR__.'/api/cash-management/cash-bank-transfer.php';
+        require __DIR__.'/api/cash-management/cash-bank-balances.php';
     });
 
 /*

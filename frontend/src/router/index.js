@@ -26,6 +26,9 @@ import VendorsView from "../views/financial-masters/VendorsView.vue";
 import CustomersView from "../views/financial-masters/CustomersView.vue";
 import FiscalYearsView from "../views/financial-masters/FiscalYearsView.vue";
 import AccountingPeriodsView from "../views/financial-masters/AccountingPeriodsView.vue";
+import DocumentSequencesView from "../views/cash-management/DocumentSequencesView.vue";
+import CashBankTransactionsView from "../views/cash-management/CashBankTransactionsView.vue";
+import CashBankTransfersView from "../views/cash-management/CashBankTransfersView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -148,6 +151,7 @@ const routes = [
           menuRouteName: "api.v1.menus.index",
         },
       },
+      // Master Keuangan (FR-MST)
       {
         path: "financial-masters/accounts",
         name: "accounts",
@@ -245,6 +249,40 @@ const routes = [
           requiresAuth: true,
           permission: "accounting_periods.view",
           menuRouteName: "api.v1.accounting-periods.index",
+        },
+      },
+      // Cash Management (FR-CM)
+      {
+        path: "cash-management/document-sequences",
+        name: "document-sequences",
+        component: DocumentSequencesView,
+        meta: {
+          title: "Document Sequences",
+          requiresAuth: true,
+          permission: "document_sequences.view",
+          menuRouteName: "api.v1.document_sequences.index",
+        },
+      },
+      {
+        path: "cash-management/cash-bank-transactions",
+        name: "cash-bank-transactions",
+        component: CashBankTransactionsView,
+        meta: {
+          title: "Cash Bank Transactions",
+          requiresAuth: true,
+          permission: "cash_bank_transactions.view",
+          menuRouteName: "api.v1.cash_bank_transactions.index",
+        },
+      },
+      {
+        path: "cash-management/cash-bank-transfers",
+        name: "cash-bank-transfers",
+        component: CashBankTransfersView,
+        meta: {
+          title: "Cash Bank Transfers",
+          requiresAuth: true,
+          permission: "cash_bank_transfers.view",
+          menuRouteName: "api.v1.cash_bank_transfers.index",
         },
       },
     ],

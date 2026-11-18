@@ -107,7 +107,7 @@ const buttonClass = computed(() => [
 
 .app-button--primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-text);
 }
 
 .app-button--primary:hover:not(:disabled) {
@@ -115,27 +115,35 @@ const buttonClass = computed(() => [
 }
 
 .app-button--secondary {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--color-secondary);
+  color: var(--color-secondary-text);
 }
 
 .app-button--secondary:hover:not(:disabled) {
-  background: var(--color-background);
+  background: var(--color-secondary-hover);
 }
 
 .app-button--success {
   background: var(--color-success);
-  color: #fff;
+  color: var(--color-success-text);
 }
 
 .app-button--success:hover:not(:disabled) {
   background: var(--color-success-hover);
 }
 
+.app-button--warning {
+  background: var(--color-warning);
+  color: var(--color-warning-text);
+}
+
+.app-button--warning:hover:not(:disabled) {
+  background: var(--color-warning-hover);
+}
+
 .app-button--danger {
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-danger-text);
 }
 
 .app-button--danger:hover:not(:disabled) {

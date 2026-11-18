@@ -363,6 +363,7 @@ function formatDate(value) {
                 v-if="canUpdate"
                 variant="secondary"
                 size="sm"
+                icon="bi bi-pencil-square"
                 @click="openEdit(row)"
                 >Edit</AppButton
               ><AppButton

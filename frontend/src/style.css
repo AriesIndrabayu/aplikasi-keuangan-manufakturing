@@ -30,30 +30,52 @@
   --line-height-normal: 1.5;
   --line-height-relaxed: 1.6;
 
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
+  /* ==========================================================================
+     REVISI WARNA: GAYA UI MODERN (SOFT & CLEAN)
+     ========================================================================== */
 
-  --color-success: #16a34a;
-  --color-success-hover: #15803d;
+  /* Primary & Edit (Gaya Modern Indigo/Blue) */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-text: #ffffff;
 
-  --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
+  /* Success (Soft Emerald) */
+  --color-success: #dcfce7;
+  --color-success-hover: #bbf7d0;
+  --color-success-text: #15803d;
+
+  /* Danger (Soft Red) */
+  --color-danger: #fee2e2;
+  --color-danger-hover: #fecaca;
+  --color-danger-text: #b91c1c;
+
+  /* Warning (Soft Amber/Kuning Modern) */
+  --color-warning: #fef3c7;
+  --color-warning-hover: #fde68a;
+  --color-warning-text: #b45309; /* Warna teks gelap kontras untuk latar soft */
+
+  /* Secondary (Soft Gray/Neutral Modern) */
+  --color-secondary: #f3f4f6;
+  --color-secondary-hover: #e5e7eb;
+  --color-secondary-text: #4b5563; /* Warna teks gelap kontras */
+
+  /* ========================================================================== */
 
   --color-text: #1e293b;
   --color-text-muted: #64748b;
 
-  --color-background: #f4f6f9;
+  --color-background: #f8fafc; /* Diperbarui ke slate-50 agar lebih clean */
   --color-surface: #ffffff;
-  --color-border: #e5e7eb;
+  --color-border: #e2e8f0; /* Diperbarui ke slate-200 yang lebih lembut */
 
-  --color-sidebar: #172235;
-  --color-sidebar-text: #e8edf5;
+  --color-sidebar: #0f172a; /* Diperbarui ke slate-900 yang lebih premium */
+  --color-sidebar-text: #f1f5f9;
 
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
 
-  --shadow-sm: 0 1px 3px rgb(15 23 42 / 8%);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 
   --space-0: 0;
   --space-0-5: 2px;
