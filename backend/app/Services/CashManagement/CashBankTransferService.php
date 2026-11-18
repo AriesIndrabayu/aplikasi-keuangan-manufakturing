@@ -13,8 +13,10 @@ use App\Repositories\CashManagement\Contracts\CashBankTransferRepositoryInterfac
 use App\Services\CashManagement\Contracts\CashBankTransferServiceInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
 use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
+use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use RuntimeException;
 
 class CashBankTransferService implements CashBankTransferServiceInterface
@@ -218,7 +220,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
             }
 
             // 4. Validasi nominal.
-            if ((float) $transfer->amount <= 0) {
+            if (! Money::isPositive((string) $transfer->amount)) {
                 throw new BusinessException(
                     errorCode: 'CASH_BANK_TRANSFER_AMOUNT_INVALID',
                     status: 422,
@@ -263,12 +265,7 @@ class CashBankTransferService implements CashBankTransferServiceInterface
             $sourceCoaId = (int) $sourceAccount->account_id;
             $destinationCoaId = (int) $destinationAccount->account_id;
 
-            $amount = number_format(
-                (float) $transfer->amount,
-                2,
-                '.',
-                ''
-            );
+            $amount = Money::normalize((string) $transfer->amount);
 
             $description = $transfer->description
                 ?: $transfer->document_number;
@@ -415,12 +412,24 @@ class CashBankTransferService implements CashBankTransferServiceInterface
                 );
             }
 
-            // 10. Validasi nominal dan struktur jurnal dengan BCMath.
-            $transferAmount = bcadd(
-                (string) $transfer->amount,
-                '0',
-                2
-            );
+            // 10. Validasi nominal dan struktur jurnal dengan dengan helper Money.
+            try {
+                $transferAmount = Money::normalize(
+                    (string) $transfer->amount
+                );
+            } catch (InvalidArgumentException) {
+                throw new BusinessException(
+                    errorCode: 'CASH_BANK_TRANSFER_JOURNAL_INVALID',
+                    status: 422,
+                );
+            }
+
+            if (! Money::isPositive($transferAmount)) {
+                throw new BusinessException(
+                    errorCode: 'CASH_BANK_TRANSFER_JOURNAL_INVALID',
+                    status: 422,
+                );
+            }
 
             $totalOriginalDebit = '0.00';
             $totalOriginalCredit = '0.00';
@@ -596,20 +605,16 @@ class CashBankTransferService implements CashBankTransferServiceInterface
         $data['source_account_id'] = (int) $data['source_account_id'];
         $data['destination_account_id'] = (int) $data['destination_account_id'];
 
-        if (
-            ! isset($data['amount']) ||
-            ! is_numeric($data['amount']) ||
-            ! is_finite((float) $data['amount'])
-        ) {
+        try {
+            $data['amount'] = Money::normalize($data['amount']);
+        } catch (InvalidArgumentException) {
             throw new BusinessException(
                 errorCode: 'CASH_BANK_TRANSFER_AMOUNT_INVALID',
                 status: 422,
             );
         }
 
-        $data['amount'] = round((float) $data['amount'], 2);
-
-        if ($data['amount'] <= 0) {
+        if (! Money::isPositive($data['amount'])) {
             throw new BusinessException(
                 errorCode: 'CASH_BANK_TRANSFER_AMOUNT_INVALID',
                 status: 422,

@@ -374,4 +374,17 @@ return [
         'message' => 'Jurnal reversal tidak sesuai dengan jurnal asal.',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cash & Bank Balance
+    |--------------------------------------------------------------------------
+    */
+    'CASH_BANK_BALANCE_DATE_INVALID' => [
+        'message' => 'Format tanggal tidak valid. Gunakan format YYYY-MM-DD.',
+    ],
+
+    'CASH_BANK_BALANCE_DATE_RANGE_INVALID' => [
+        'message' => 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.',
+    ],
+
 ];

@@ -6,8 +6,10 @@ use App\Models\Menu;
 use App\Models\Permission;
 use App\Observers\MenuObserver;
 use App\Observers\PermissionObserver;
+use App\Repositories\CashManagement\CashBankBalanceRepository;
 use App\Repositories\CashManagement\CashBankTransactionRepository;
 use App\Repositories\CashManagement\CashBankTransferRepository;
+use App\Repositories\CashManagement\Contracts\CashBankBalanceRepositoryInterface;
 use App\Repositories\CashManagement\Contracts\CashBankTransactionRepositoryInterface;
 use App\Repositories\CashManagement\Contracts\CashBankTransferRepositoryInterface;
 use App\Repositories\CashManagement\Contracts\DocumentSequenceRepositoryInterface;
@@ -26,8 +28,10 @@ use App\Services\Authentication\Contracts\PasswordResetServiceInterface;
 use App\Services\Authentication\PasswordResetService;
 use App\Services\Authorization\AuthorizationService;
 use App\Services\Authorization\Contracts\AuthorizationServiceInterface;
+use App\Services\CashManagement\CashBankBalanceService;
 use App\Services\CashManagement\CashBankTransactionService;
 use App\Services\CashManagement\CashBankTransferService;
+use App\Services\CashManagement\Contracts\CashBankBalanceServiceInterface;
 use App\Services\CashManagement\Contracts\CashBankTransactionServiceInterface;
 use App\Services\CashManagement\Contracts\CashBankTransferServiceInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
@@ -224,6 +228,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             JournalPostingServiceInterface::class,
             JournalPostingService::class
+        );
+
+        // Cash & Bank Balance
+        $this->app->bind(
+            CashBankBalanceRepositoryInterface::class,
+            CashBankBalanceRepository::class
+        );
+
+        $this->app->bind(
+            CashBankBalanceServiceInterface::class,
+            CashBankBalanceService::class
         );
 
     }

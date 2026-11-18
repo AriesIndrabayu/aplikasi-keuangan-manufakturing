@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1\CashManagement;
 
+use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 
 class UpdateCashBankTransferRequest extends FormRequest
 {
@@ -75,10 +77,21 @@ class UpdateCashBankTransferRequest extends FormRequest
             ],
 
             'amount' => [
+                'bail',
                 'required',
-                'numeric',
-                'gt:0',
-                'decimal:0,2',
+                'string',
+                function ($attribute, $value, $fail) {
+                    try {
+                        if (! Money::isPositive($value)) {
+                            $fail('Nominal harus lebih besar dari nol.');
+                        }
+                    } catch (InvalidArgumentException) {
+                        $fail(
+                            'Nominal harus berupa angka positif dengan maksimal '
+                            .'16 digit sebelum desimal dan 2 digit setelah desimal.'
+                        );
+                    }
+                },
             ],
 
             'reference_number' => [

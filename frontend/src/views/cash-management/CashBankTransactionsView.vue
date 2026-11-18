@@ -15,6 +15,7 @@ import FormTextarea from "../../components/forms/FormTextarea.vue";
 import cashBankTransactionService from "../../services/api/cash-bank-transaction.service";
 import cashBankAccountService from "../../services/api/cash-bank-account.service";
 import accountService from "../../services/api/account.service";
+import { isValidMoney } from "../../utils/money.js";
 
 const authStore = useAuthStore();
 
@@ -443,8 +444,9 @@ async function submitForm() {
     return;
   }
 
-  if (Number(form.value.amount) <= 0) {
-    formError.value = "Jumlah transaksi harus lebih besar dari nol.";
+  if (!isValidMoney(form.value.amount)) {
+    formError.value =
+      "Jumlah transaksi harus lebih besar dari nol dan maksimal dua angka desimal.";
     return;
   }
 
@@ -453,7 +455,7 @@ async function submitForm() {
     transaction_date: form.value.transaction_date,
     cash_bank_account_id: Number(form.value.cash_bank_account_id),
     contra_account_id: Number(form.value.contra_account_id),
-    amount: Number(form.value.amount),
+    amount: String(form.value.amount).trim(),
     reference_number: form.value.reference_number.trim() || null,
     description: form.value.description.trim() || null,
   };
@@ -1074,9 +1076,8 @@ function formatDateTime(value) {
               <input
                 id="cbt-amount"
                 v-model="form.amount"
-                type="number"
-                min="0.01"
-                step="0.01"
+                type="text"
+                inputmode="decimal"
                 placeholder="Masukkan jumlah transaksi"
                 required
                 :disabled="saving"

@@ -12,6 +12,7 @@ import FormInput from "../../components/forms/FormInput.vue";
 import FormTextarea from "../../components/forms/FormTextarea.vue";
 import cashBankTransferService from "../../services/api/cash-bank-transfer.service";
 import cashBankAccountService from "../../services/api/cash-bank-account.service";
+import { isValidMoney } from "../../utils/money.js";
 
 const authStore = useAuthStore();
 
@@ -401,11 +402,9 @@ async function submitForm() {
     return;
   }
 
-  if (
-    !Number.isFinite(Number(form.value.amount)) ||
-    Number(form.value.amount) <= 0
-  ) {
-    formError.value = "Jumlah transfer harus lebih besar dari nol.";
+  if (!isValidMoney(form.value.amount)) {
+    formError.value =
+      "Jumlah transfer harus lebih besar dari nol dan maksimal dua angka desimal.";
     return;
   }
 
@@ -934,9 +933,8 @@ async function executeConfirmedAction() {
               <input
                 id="cbt-amount"
                 v-model="form.amount"
-                type="number"
-                min="0.01"
-                step="0.01"
+                type="text"
+                inputmode="decimal"
                 placeholder="Masukkan jumlah transfer"
                 required
                 :disabled="saving"

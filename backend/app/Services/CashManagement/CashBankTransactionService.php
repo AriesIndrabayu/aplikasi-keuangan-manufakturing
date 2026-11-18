@@ -13,8 +13,10 @@ use App\Repositories\CashManagement\Contracts\CashBankTransactionRepositoryInter
 use App\Services\CashManagement\Contracts\CashBankTransactionServiceInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
 use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
+use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use RuntimeException;
 
 class CashBankTransactionService implements CashBankTransactionServiceInterface
@@ -206,7 +208,7 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
             }
 
             // 4. Pastikan nominal valid.
-            if ((float) $transaction->amount <= 0) {
+            if (! Money::isPositive((string) $transaction->amount)) {
                 throw new BusinessException(
                     errorCode: 'CASH_BANK_TRANSACTION_AMOUNT_INVALID',
                     status: 422,
@@ -260,12 +262,7 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
                 ),
             };
 
-            $amount = number_format(
-                (float) $transaction->amount,
-                2,
-                '.',
-                ''
-            );
+            $amount = Money::normalize((string) $transaction->amount);
 
             $postedBy = (int) auth('api')->id();
 
@@ -429,7 +426,21 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
 
         $data['cash_bank_account_id'] = (int) $data['cash_bank_account_id'];
         $data['contra_account_id'] = (int) $data['contra_account_id'];
-        $data['amount'] = round((float) $data['amount'], 2);
+        try {
+            $data['amount'] = Money::normalize($data['amount']);
+        } catch (InvalidArgumentException) {
+            throw new BusinessException(
+                errorCode: 'CASH_BANK_TRANSACTION_AMOUNT_INVALID',
+                status: 422,
+            );
+        }
+
+        if (! Money::isPositive($data['amount'])) {
+            throw new BusinessException(
+                errorCode: 'CASH_BANK_TRANSACTION_AMOUNT_INVALID',
+                status: 422,
+            );
+        }
 
         if (isset($data['reference_number'])) {
             $data['reference_number'] = trim(
@@ -452,13 +463,6 @@ class CashBankTransactionService implements CashBankTransactionServiceInterface
             $data['posted_at'],
             $data['posted_by']
         );
-
-        if ($data['amount'] <= 0) {
-            throw new BusinessException(
-                errorCode: 'CASH_BANK_TRANSACTION_AMOUNT_INVALID',
-                status: 422,
-            );
-        }
 
         return $data;
     }
