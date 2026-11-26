@@ -15,7 +15,9 @@ use App\Repositories\CashManagement\Contracts\CashBankTransferRepositoryInterfac
 use App\Repositories\CashManagement\Contracts\DocumentSequenceRepositoryInterface;
 use App\Repositories\CashManagement\DocumentSequenceRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\GeneralLedger\Contracts\GeneralLedgerRepositoryInterface;
 use App\Repositories\GeneralLedger\Contracts\JournalPostingRepositoryInterface;
+use App\Repositories\GeneralLedger\GeneralLedgerRepository;
 use App\Repositories\GeneralLedger\JournalPostingRepository;
 use App\Repositories\Permission\Contracts\PermissionRepositoryInterface;
 use App\Repositories\Permission\PermissionRepository;
@@ -36,7 +38,9 @@ use App\Services\CashManagement\Contracts\CashBankTransactionServiceInterface;
 use App\Services\CashManagement\Contracts\CashBankTransferServiceInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
 use App\Services\CashManagement\DocumentSequenceService;
+use App\Services\GeneralLedger\Contracts\GeneralLedgerServiceInterface;
 use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
+use App\Services\GeneralLedger\GeneralLedgerService;
 use App\Services\GeneralLedger\JournalPostingService;
 use App\Services\Master\AccountingPeriodService;
 use App\Services\Master\AccountService;
@@ -228,6 +232,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             JournalPostingServiceInterface::class,
             JournalPostingService::class
+        );
+
+        $this->app->bind(
+            GeneralLedgerRepositoryInterface::class,
+            GeneralLedgerRepository::class
+        );
+
+        $this->app->bind(
+            GeneralLedgerServiceInterface::class,
+            GeneralLedgerService::class
         );
 
         // Cash & Bank Balance

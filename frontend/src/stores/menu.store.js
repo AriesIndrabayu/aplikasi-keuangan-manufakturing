@@ -82,6 +82,17 @@ const MENU_CONFIG = {
     icon: "wallet2",
     to: "/cash-management/cash-bank-balances",
   },
+  GENERAL_LEDGER: {
+    icon: "journal-bookmark",
+  },
+  GENERAL_LEDGER_REPORT: {
+    icon: "journal-text",
+    to: "/general-ledger",
+  },
+  JOURNAL_ENTRIES: {
+    icon: "journal-text",
+    to: "/general-ledger/journal-entries",
+  },
 };
 
 const SECTION_CONFIG = {
@@ -105,6 +116,9 @@ const SECTION_CONFIG = {
   CASH_BANK_TRANSACTIONS: "MODUL SISTEM",
   CASH_BANK_TRANSFERS: "MODUL SISTEM",
   CASH_BANK_BALANCES: "MODUL SISTEM",
+  GENERAL_LEDGER: "MODUL SISTEM",
+  GENERAL_LEDGER_REPORT: "MODUL SISTEM",
+  JOURNAL_ENTRIES: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {

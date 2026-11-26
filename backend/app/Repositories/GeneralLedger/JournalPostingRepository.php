@@ -6,9 +6,74 @@ namespace App\Repositories\GeneralLedger;
 
 use App\Models\JournalEntry;
 use App\Repositories\GeneralLedger\Contracts\JournalPostingRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class JournalPostingRepository implements JournalPostingRepositoryInterface
 {
+    public function paginate(array $filters): LengthAwarePaginator
+    {
+        return JournalEntry::query()
+            ->with([
+                'accountingPeriod',
+            ])
+            ->when(
+                $filters['search'] ?? null,
+                function ($query, $search) {
+                    $query->where(function ($subQuery) use ($search) {
+                        $subQuery
+                            ->where('journal_number', 'like', "%{$search}%")
+                            ->orWhere('description', 'like', "%{$search}%")
+                            ->orWhere('source_type', 'like', "%{$search}%");
+                    });
+                }
+            )
+            ->when(
+                $filters['status'] ?? null,
+                fn ($query, $status) => $query->where('status', $status)
+            )
+            ->when(
+                $filters['accounting_period_id'] ?? null,
+                fn ($query, $periodId) => $query->where(
+                    'accounting_period_id',
+                    $periodId
+                )
+            )
+            ->when(
+                $filters['date_from'] ?? null,
+                fn ($query, $date) => $query->whereDate(
+                    'journal_date',
+                    '>=',
+                    $date
+                )
+            )
+            ->when(
+                $filters['date_to'] ?? null,
+                fn ($query, $date) => $query->whereDate(
+                    'journal_date',
+                    '<=',
+                    $date
+                )
+            )
+            ->orderByDesc('journal_date')
+            ->orderByDesc('id')
+            ->paginate($filters['per_page'] ?? 15);
+    }
+
+    public function findById(int $id): ?JournalEntry
+    {
+        return JournalEntry::query()
+            ->with([
+                'accountingPeriod',
+                'lines.account',
+                'lines.costCenter',
+                'lines.department',
+                'reversal',
+                'reversalOf',
+                'postedBy',
+            ])
+            ->find($id);
+    }
+
     public function createDraft(array $data): JournalEntry
     {
         $journalEntry = new JournalEntry;
@@ -24,7 +89,9 @@ class JournalPostingRepository implements JournalPostingRepositoryInterface
 
         return $journalEntry->refresh()->load([
             'accountingPeriod',
-            'lines',
+            'lines.account',
+            'lines.costCenter',
+            'lines.department',
             'reversal',
         ]);
     }
@@ -47,7 +114,9 @@ class JournalPostingRepository implements JournalPostingRepositoryInterface
         return JournalEntry::query()
             ->with([
                 'accountingPeriod',
-                'lines',
+                'lines.account',
+                'lines.costCenter',
+                'lines.department',
                 'reversal',
             ])
             ->lockForUpdate()
@@ -74,7 +143,9 @@ class JournalPostingRepository implements JournalPostingRepositoryInterface
 
         return $journalEntry->refresh()->load([
             'accountingPeriod',
-            'lines',
+            'lines.account',
+            'lines.costCenter',
+            'lines.department',
             'reversal',
             'postedBy',
         ]);
@@ -107,7 +178,9 @@ class JournalPostingRepository implements JournalPostingRepositoryInterface
 
         return $journalEntry->refresh()->load([
             'accountingPeriod',
-            'lines',
+            'lines.account',
+            'lines.costCenter',
+            'lines.department',
             'reversal',
             'postedBy',
         ]);

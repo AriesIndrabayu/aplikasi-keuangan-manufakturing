@@ -5,9 +5,20 @@ declare(strict_types=1);
 namespace App\Repositories\GeneralLedger\Contracts;
 
 use App\Models\JournalEntry;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface JournalPostingRepositoryInterface
 {
+    /**
+     * Menampilkan daftar jurnal dengan pagination dan filter.
+     */
+    public function paginate(array $filters): LengthAwarePaginator;
+
+    /**
+     * Mengambil detail jurnal berdasarkan ID.
+     */
+    public function findById(int $id): ?JournalEntry;
+
     /**
      * Membuat Journal Entry dengan status draft.
      */

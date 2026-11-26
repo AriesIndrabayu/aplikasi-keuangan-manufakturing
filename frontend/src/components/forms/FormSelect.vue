@@ -135,7 +135,7 @@ function handleKeydown(event) {
 </script>
 
 <template>
-  <div class="form-select">
+  <div class="app-form-select">
     <label v-if="label" class="form-select__label" :for="selectId">
       {{ label }}
       <span v-if="required" class="form-select__required" aria-hidden="true">
@@ -224,7 +224,7 @@ function handleKeydown(event) {
 </template>
 
 <style scoped>
-.form-select {
+.app-form-select {
   display: flex;
   flex-direction: column;
   gap: 6px;

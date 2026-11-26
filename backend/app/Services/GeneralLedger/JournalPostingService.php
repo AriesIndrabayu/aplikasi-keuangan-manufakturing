@@ -7,10 +7,13 @@ namespace App\Services\GeneralLedger;
 use App\Exceptions\Api\BusinessException;
 use App\Models\Account;
 use App\Models\AccountingPeriod;
+use App\Models\CostCenter;
+use App\Models\Department;
 use App\Models\JournalEntry;
 use App\Repositories\GeneralLedger\Contracts\JournalPostingRepositoryInterface;
 use App\Services\CashManagement\Contracts\DocumentSequenceServiceInterface;
 use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -20,6 +23,36 @@ class JournalPostingService implements JournalPostingServiceInterface
         private readonly JournalPostingRepositoryInterface $repository,
         private readonly DocumentSequenceServiceInterface $documentSequenceService,
     ) {}
+
+    /**
+     * Menampilkan daftar Journal Entry dengan filter.
+     */
+    public function paginate(array $filters): LengthAwarePaginator
+    {
+        $filters['per_page'] = max(
+            1,
+            min((int) ($filters['per_page'] ?? 15), 100)
+        );
+
+        return $this->repository->paginate($filters);
+    }
+
+    /**
+     * Menampilkan detail Journal Entry.
+     */
+    public function findById(int $id): JournalEntry
+    {
+        $journal = $this->repository->findById($id);
+
+        if ($journal === null) {
+            throw new BusinessException(
+                errorCode: 'JOURNAL_NOT_FOUND',
+                status: 404,
+            );
+        }
+
+        return $journal;
+    }
 
     /**
      * Membuat Journal Entry baru dengan status draft.
@@ -222,6 +255,8 @@ class JournalPostingService implements JournalPostingServiceInterface
             foreach ($original->lines as $line) {
                 $reversalLines[] = [
                     'account_id' => $line->account_id,
+                    'cost_center_id' => $line->cost_center_id,
+                    'department_id' => $line->department_id,
                     'description' => $line->description,
                     'debit' => $this->money((string) $line->credit),
                     'credit' => $this->money((string) $line->debit),
@@ -291,6 +326,13 @@ class JournalPostingService implements JournalPostingServiceInterface
                 (int) $originalLine->account_id ===
                 (int) $reversalLine->account_id;
 
+            $sameDimensions =
+                (int) ($originalLine->cost_center_id ?? 0) ===
+                (int) ($reversalLine->cost_center_id ?? 0)
+                &&
+                (int) ($originalLine->department_id ?? 0) ===
+                (int) ($reversalLine->department_id ?? 0);
+
             $sameDebitCredit = (
                 bccomp(
                     $this->money((string) $originalLine->debit),
@@ -305,7 +347,11 @@ class JournalPostingService implements JournalPostingServiceInterface
                 ) === 0
             );
 
-            if (! $sameAccount || ! $sameDebitCredit) {
+            if (
+                ! $sameAccount ||
+                ! $sameDimensions ||
+                ! $sameDebitCredit
+            ) {
                 throw new BusinessException(
                     errorCode: 'JOURNAL_REVERSAL_INVALID',
                     status: 422,
@@ -332,6 +378,7 @@ class JournalPostingService implements JournalPostingServiceInterface
      */
     private function validateLine(array $line): array
     {
+        // 1. Validasi COA.
         $accountId = (int) ($line['account_id'] ?? 0);
 
         $account = Account::query()
@@ -349,6 +396,17 @@ class JournalPostingService implements JournalPostingServiceInterface
             );
         }
 
+        // 2. Validasi Cost Center.
+        $costCenterId = $this->validateCostCenter(
+            $line['cost_center_id'] ?? null
+        );
+
+        // 3. Validasi Department.
+        $departmentId = $this->validateDepartment(
+            $line['department_id'] ?? null
+        );
+
+        // 4. Validasi nominal.
         $debit = $this->money((string) ($line['debit'] ?? '0'));
         $credit = $this->money((string) ($line['credit'] ?? '0'));
 
@@ -364,10 +422,86 @@ class JournalPostingService implements JournalPostingServiceInterface
 
         return [
             'account_id' => $account->id,
+            'cost_center_id' => $costCenterId,
+            'department_id' => $departmentId,
             'description' => $line['description'] ?? null,
             'debit' => $debit,
             'credit' => $credit,
         ];
+    }
+
+    /**
+     * Memvalidasi Cost Center.
+     */
+    private function validateCostCenter(mixed $costCenterId): ?int
+    {
+        if ($costCenterId === null || $costCenterId === '') {
+            return null;
+        }
+
+        if (
+            ! filter_var(
+                $costCenterId,
+                FILTER_VALIDATE_INT
+            ) ||
+            (int) $costCenterId <= 0
+        ) {
+            throw new BusinessException(
+                errorCode: 'JOURNAL_COST_CENTER_INVALID',
+                status: 422,
+            );
+        }
+
+        $costCenter = CostCenter::query()
+            ->whereKey((int) $costCenterId)
+            ->where('is_active', true)
+            ->first();
+
+        if ($costCenter === null) {
+            throw new BusinessException(
+                errorCode: 'JOURNAL_COST_CENTER_INVALID',
+                status: 422,
+            );
+        }
+
+        return (int) $costCenter->id;
+    }
+
+    /**
+     * Memvalidasi Department.
+     */
+    private function validateDepartment(mixed $departmentId): ?int
+    {
+        if ($departmentId === null || $departmentId === '') {
+            return null;
+        }
+
+        if (
+            ! filter_var(
+                $departmentId,
+                FILTER_VALIDATE_INT
+            ) ||
+            (int) $departmentId <= 0
+        ) {
+            throw new BusinessException(
+                errorCode: 'JOURNAL_DEPARTMENT_INVALID',
+                status: 422,
+            );
+        }
+
+        $department = Department::query()
+            ->whereKey((int) $departmentId)
+            ->where('is_active', true)
+            ->first();
+
+        if ($department === null) {
+            throw new BusinessException(
+                errorCode: 'JOURNAL_DEPARTMENT_INVALID',
+                status: 422,
+            );
+        }
+
+        return (int) $department->id;
     }
 
     /**
@@ -376,6 +510,7 @@ class JournalPostingService implements JournalPostingServiceInterface
      *
      * $validateActiveAccounts:
      * - true  : COA harus aktif dan level 4.
+     *           Cost Center dan Department yang diisi harus aktif.
      * - false : hanya validasi struktur nominal dan keseimbangan.
      */
     private function assertBalanced(
@@ -407,8 +542,8 @@ class JournalPostingService implements JournalPostingServiceInterface
                 );
             }
 
-            // Validasi COA ketika jurnal akan diposting.
             if ($validateActiveAccounts) {
+                // Validasi COA.
                 $account = Account::query()
                     ->whereKey($line->account_id)
                     ->where('is_active', true)
@@ -424,6 +559,36 @@ class JournalPostingService implements JournalPostingServiceInterface
                         errorCode: 'JOURNAL_ACCOUNT_INVALID',
                         status: 422,
                     );
+                }
+
+                // Validasi Cost Center jika diisi.
+                if ($line->cost_center_id !== null) {
+                    $costCenter = CostCenter::query()
+                        ->whereKey($line->cost_center_id)
+                        ->where('is_active', true)
+                        ->exists();
+
+                    if (! $costCenter) {
+                        throw new BusinessException(
+                            errorCode: 'JOURNAL_COST_CENTER_INVALID',
+                            status: 422,
+                        );
+                    }
+                }
+
+                // Validasi Department jika diisi.
+                if ($line->department_id !== null) {
+                    $department = Department::query()
+                        ->whereKey($line->department_id)
+                        ->where('is_active', true)
+                        ->exists();
+
+                    if (! $department) {
+                        throw new BusinessException(
+                            errorCode: 'JOURNAL_DEPARTMENT_INVALID',
+                            status: 422,
+                        );
+                    }
                 }
             }
 

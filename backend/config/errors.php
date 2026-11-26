@@ -178,6 +178,9 @@ return [
     | COA
     |------------------------------------------------------------------
     */
+    'ACCOUNT_NOT_FOUND' => [
+        'message' => 'Akun tidak ditemukan.',
+    ],
 
     'ACCOUNT_PARENT_INVALID' => [
         'message' => 'Akun induk tidak ditemukan, tidak aktif, atau sudah dihapus.',
@@ -372,6 +375,12 @@ return [
 
     'JOURNAL_REVERSAL_INVALID' => [
         'message' => 'Jurnal reversal tidak sesuai dengan jurnal asal.',
+    ],
+    'JOURNAL_COST_CENTER_INVALID' => [
+        'message' => 'Cost Center tidak ditemukan atau tidak aktif.',
+    ],
+    'JOURNAL_DEPARTMENT_INVALID' => [
+        'message' => 'Department tidak ditemukan atau tidak aktif.',
     ],
 
     /*
