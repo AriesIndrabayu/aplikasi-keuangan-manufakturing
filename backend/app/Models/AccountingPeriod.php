@@ -50,4 +50,9 @@ class AccountingPeriod extends Model
     {
         return $this->hasMany(CashBankTransfer::class);
     }
+
+    public function budgetLines(): HasMany
+    {
+        return $this->hasMany(BudgetLine::class);
+    }
 }

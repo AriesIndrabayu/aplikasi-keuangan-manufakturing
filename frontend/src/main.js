@@ -10,6 +10,7 @@ import { registerPWA } from "./pwa/register";
 import { setupPWAUpdate } from "./pwa/update";
 import { setupOfflineDetection } from "./pwa/offline";
 
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 

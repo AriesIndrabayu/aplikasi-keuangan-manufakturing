@@ -30,6 +30,10 @@ import DocumentSequencesView from "../views/cash-management/DocumentSequencesVie
 import CashBankTransactionsView from "../views/cash-management/CashBankTransactionsView.vue";
 import CashBankTransfersView from "../views/cash-management/CashBankTransfersView.vue";
 import CashBankBalancesView from "../views/cash-management/CashBankBalancesView.vue";
+import GeneralLedgerView from "../views/general-ledger/GeneralLedgerView.vue";
+import JournalEntriesView from "../views/journal-entries/JournalEntriesView.vue";
+import JournalEntryDetailView from "../views/journal-entries/JournalEntryDetailView.vue";
+import BudgetsView from "../views/budgets/BudgetsView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -252,6 +256,17 @@ const routes = [
           menuRouteName: "api.v1.accounting-periods.index",
         },
       },
+      {
+        path: "financial-masters/budgets",
+        name: "budgets",
+        component: BudgetsView,
+        meta: {
+          title: "Budget",
+          requiresAuth: true,
+          permission: "budget.view",
+          menuRouteName: "api.v1.budgets.index",
+        },
+      },
       // Cash Management (FR-CM)
       {
         path: "cash-management/document-sequences",
@@ -295,6 +310,49 @@ const routes = [
           requiresAuth: true,
           permission: "cash_bank_balances.view",
           menuRouteName: "api.v1.cash_bank_balances.index",
+        },
+      },
+      // General Ledger
+      {
+        path: "general-ledger",
+        name: "general-ledger",
+        component: GeneralLedgerView,
+        meta: {
+          title: "General Ledger",
+          requiresAuth: true,
+          permission: "general_ledger.view",
+          menuRouteName: "api.v1.general-ledger.accounts.index",
+        },
+      },
+      {
+        path: "general-ledger/journal-entries",
+        name: "journal-entries",
+        component: JournalEntriesView,
+        meta: {
+          title: "Journal Entry",
+          requiresAuth: true,
+          permission: "journal_entries.view",
+          menuRouteName: "api.v1.journal_entries.index",
+        },
+      },
+      {
+        path: "general-ledger/journal-entries/create",
+        name: "journal-entry-create",
+        component: JournalEntryDetailView,
+        meta: {
+          title: "Buat Journal Entry",
+          requiresAuth: true,
+          permission: "journal_entries.create",
+        },
+      },
+      {
+        path: "general-ledger/journal-entries/:id",
+        name: "journal-entry-detail",
+        component: JournalEntryDetailView,
+        meta: {
+          title: "Detail Journal Entry",
+          requiresAuth: true,
+          permission: "journal_entries.view",
         },
       },
     ],

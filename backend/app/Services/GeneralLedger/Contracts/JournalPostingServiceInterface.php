@@ -5,9 +5,20 @@ declare(strict_types=1);
 namespace App\Services\GeneralLedger\Contracts;
 
 use App\Models\JournalEntry;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface JournalPostingServiceInterface
 {
+    /**
+     * Menampilkan daftar jurnal.
+     */
+    public function paginate(array $filters): LengthAwarePaginator;
+
+    /**
+     * Menampilkan detail jurnal.
+     */
+    public function findById(int $id): JournalEntry;
+
     /**
      * Membuat Journal Entry baru dengan status draft.
      */

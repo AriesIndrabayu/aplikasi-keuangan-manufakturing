@@ -178,6 +178,9 @@ return [
     | COA
     |------------------------------------------------------------------
     */
+    'ACCOUNT_NOT_FOUND' => [
+        'message' => 'Akun tidak ditemukan.',
+    ],
 
     'ACCOUNT_PARENT_INVALID' => [
         'message' => 'Akun induk tidak ditemukan, tidak aktif, atau sudah dihapus.',
@@ -373,6 +376,12 @@ return [
     'JOURNAL_REVERSAL_INVALID' => [
         'message' => 'Jurnal reversal tidak sesuai dengan jurnal asal.',
     ],
+    'JOURNAL_COST_CENTER_INVALID' => [
+        'message' => 'Cost Center tidak ditemukan atau tidak aktif.',
+    ],
+    'JOURNAL_DEPARTMENT_INVALID' => [
+        'message' => 'Department tidak ditemukan atau tidak aktif.',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -385,6 +394,24 @@ return [
 
     'CASH_BANK_BALANCE_DATE_RANGE_INVALID' => [
         'message' => 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Budget Management
+    |--------------------------------------------------------------------------
+    */
+    'BUDGET_NOT_EDITABLE' => [
+        'message' => 'Budget berstatus :status tidak dapat diubah.',
+    ],
+    'BUDGET_HAS_LINES' => [
+        'message' => 'Budget tidak dapat dihapus permanen karena masih memiliki detail anggaran.',
+    ],
+    'BUDGET_PERIOD_FISCAL_YEAR_MISMATCH' => [
+        'message' => 'Periode akuntansi harus berasal dari tahun fiskal budget.',
+    ],
+    'BUDGET_LINE_DUPLICATE' => [
+        'message' => 'Detail anggaran dengan periode, akun, dan dimensi tersebut sudah ada.',
     ],
 
 ];
