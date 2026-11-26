@@ -77,6 +77,13 @@ Route::prefix('v1')
         */
         require __DIR__.'/api/general-ledger/journal-entries.php';
         require __DIR__.'/api/general-ledger/general-ledger.php';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Budget Management (FR-BUD)
+        |--------------------------------------------------------------------------
+        */
+        require __DIR__.'/api/budget-management/budgets.php';
     });
 
 /*

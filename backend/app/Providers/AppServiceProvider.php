@@ -30,6 +30,10 @@ use App\Services\Authentication\Contracts\PasswordResetServiceInterface;
 use App\Services\Authentication\PasswordResetService;
 use App\Services\Authorization\AuthorizationService;
 use App\Services\Authorization\Contracts\AuthorizationServiceInterface;
+use App\Services\Budget\BudgetLineService;
+use App\Services\Budget\BudgetService;
+use App\Services\Budget\Contracts\BudgetLineServiceInterface;
+use App\Services\Budget\Contracts\BudgetServiceInterface;
 use App\Services\CashManagement\CashBankBalanceService;
 use App\Services\CashManagement\CashBankTransactionService;
 use App\Services\CashManagement\CashBankTransferService;
@@ -186,6 +190,16 @@ class AppServiceProvider extends ServiceProvider
             FiscalYearServiceInterface::class,
             FiscalYearService::class
         );
+
+        $this->app->bind(
+            BudgetServiceInterface::class,
+            BudgetService::class
+        );
+        $this->app->bind(
+            BudgetLineServiceInterface::class,
+            BudgetLineService::class
+        );
+
         $this->app->bind(
             AccountingPeriodServiceInterface::class,
             AccountingPeriodService::class

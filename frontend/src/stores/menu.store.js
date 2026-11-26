@@ -63,6 +63,10 @@ const MENU_CONFIG = {
     icon: "calendar-day",
     to: "/financial-masters/accounting-periods",
   },
+  BUDGETS: {
+    icon: "calculator",
+    to: "/financial-masters/budgets",
+  },
   CASH_MANAGEMENT: {
     icon: "arrow-left-right",
   },
@@ -111,6 +115,7 @@ const SECTION_CONFIG = {
   CUSTOMERS: "MODUL SISTEM",
   FISCAL_YEARS: "MODUL SISTEM",
   ACCOUNTING_PERIODS: "MODUL SISTEM",
+  BUDGETS: "MODUL SISTEM",
   CASH_MANAGEMENT: "MODUL SISTEM",
   DOCUMENT_SEQUENCES: "MODUL SISTEM",
   CASH_BANK_TRANSACTIONS: "MODUL SISTEM",

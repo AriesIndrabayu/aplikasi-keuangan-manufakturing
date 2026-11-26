@@ -156,4 +156,9 @@ class Account extends Model
     {
         return $this->hasMany(JournalLine::class);
     }
+
+    public function budgetLines(): HasMany
+    {
+        return $this->hasMany(BudgetLine::class);
+    }
 }

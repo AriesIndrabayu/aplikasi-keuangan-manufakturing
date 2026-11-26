@@ -33,6 +33,7 @@ import CashBankBalancesView from "../views/cash-management/CashBankBalancesView.
 import GeneralLedgerView from "../views/general-ledger/GeneralLedgerView.vue";
 import JournalEntriesView from "../views/journal-entries/JournalEntriesView.vue";
 import JournalEntryDetailView from "../views/journal-entries/JournalEntryDetailView.vue";
+import BudgetsView from "../views/budgets/BudgetsView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -253,6 +254,17 @@ const routes = [
           requiresAuth: true,
           permission: "accounting_periods.view",
           menuRouteName: "api.v1.accounting-periods.index",
+        },
+      },
+      {
+        path: "financial-masters/budgets",
+        name: "budgets",
+        component: BudgetsView,
+        meta: {
+          title: "Budget",
+          requiresAuth: true,
+          permission: "budget.view",
+          menuRouteName: "api.v1.budgets.index",
         },
       },
       // Cash Management (FR-CM)

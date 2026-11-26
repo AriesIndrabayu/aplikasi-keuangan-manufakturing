@@ -396,4 +396,22 @@ return [
         'message' => 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Budget Management
+    |--------------------------------------------------------------------------
+    */
+    'BUDGET_NOT_EDITABLE' => [
+        'message' => 'Budget berstatus :status tidak dapat diubah.',
+    ],
+    'BUDGET_HAS_LINES' => [
+        'message' => 'Budget tidak dapat dihapus permanen karena masih memiliki detail anggaran.',
+    ],
+    'BUDGET_PERIOD_FISCAL_YEAR_MISMATCH' => [
+        'message' => 'Periode akuntansi harus berasal dari tahun fiskal budget.',
+    ],
+    'BUDGET_LINE_DUPLICATE' => [
+        'message' => 'Detail anggaran dengan periode, akun, dan dimensi tersebut sudah ada.',
+    ],
+
 ];
