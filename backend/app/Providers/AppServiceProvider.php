@@ -6,6 +6,8 @@ use App\Models\Menu;
 use App\Models\Permission;
 use App\Observers\MenuObserver;
 use App\Observers\PermissionObserver;
+use App\Repositories\AccountReceivable\ArInvoiceRepository;
+use App\Repositories\AccountReceivable\Contracts\ArInvoiceRepositoryInterface;
 use App\Repositories\CashManagement\CashBankBalanceRepository;
 use App\Repositories\CashManagement\CashBankTransactionRepository;
 use App\Repositories\CashManagement\CashBankTransferRepository;
@@ -24,6 +26,8 @@ use App\Repositories\Permission\PermissionRepository;
 use App\Repositories\RolePermission\Contracts\RolePermissionRepositoryInterface;
 use App\Repositories\RolePermission\RolePermissionRepository;
 use App\Repositories\UserRepository;
+use App\Services\AccountReceivable\ArInvoiceService;
+use App\Services\AccountReceivable\Contracts\ArInvoiceServiceInterface;
 use App\Services\Authentication\AuthenticationService;
 use App\Services\Authentication\Contracts\AuthenticationServiceInterface;
 use App\Services\Authentication\Contracts\PasswordResetServiceInterface;
@@ -79,6 +83,26 @@ use App\Services\RolePermission\RolePermissionService;
 use App\Services\User\Contracts\UserManagementServiceInterface;
 use App\Services\User\UserManagementService;
 use Illuminate\Support\ServiceProvider;
+use App\Repositories\AccountReceivable\ArReceiptRepository;
+use App\Repositories\AccountReceivable\Contracts\ArReceiptRepositoryInterface;
+use App\Services\AccountReceivable\ArReceiptService;
+use App\Services\AccountReceivable\Contracts\ArReceiptServiceInterface;
+use App\Repositories\AccountReceivable\ArOutstandingRepository;
+use App\Repositories\AccountReceivable\Contracts\ArOutstandingRepositoryInterface;
+use App\Services\AccountReceivable\ArOutstandingService;
+use App\Services\AccountReceivable\Contracts\ArOutstandingServiceInterface;
+
+use App\Repositories\AccountReceivable\ArAgingRepository;
+use App\Repositories\AccountReceivable\Contracts\ArAgingRepositoryInterface;
+
+use App\Services\AccountReceivable\ArAgingService;
+use App\Services\AccountReceivable\Contracts\ArAgingServiceInterface;
+
+use App\Repositories\AccountReceivable\ArMonitoringRepository;
+use App\Repositories\AccountReceivable\Contracts\ArMonitoringRepositoryInterface;
+
+use App\Services\AccountReceivable\ArMonitoringService;
+use App\Services\AccountReceivable\Contracts\ArMonitoringServiceInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -267,6 +291,58 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             CashBankBalanceServiceInterface::class,
             CashBankBalanceService::class
+        );
+
+        // Accounts Receivable - Receipt
+        $this->app->bind(
+            ArInvoiceRepositoryInterface::class,
+            ArInvoiceRepository::class
+        );
+
+        $this->app->bind(
+            ArInvoiceServiceInterface::class,
+            ArInvoiceService::class
+        );
+
+        $this->app->bind(
+            ArReceiptRepositoryInterface::class,
+            ArReceiptRepository::class
+        );
+
+        $this->app->bind(
+            ArReceiptServiceInterface::class,
+            ArReceiptService::class
+        );
+
+        $this->app->bind(
+            ArOutstandingRepositoryInterface::class,
+            ArOutstandingRepository::class
+        );
+
+        $this->app->bind(
+            ArOutstandingServiceInterface::class,
+            ArOutstandingService::class
+        );
+
+        // Binding repository AR Aging
+        $this->app->bind(
+            ArAgingRepositoryInterface::class,
+            ArAgingRepository::class
+        );
+
+        $this->app->bind(
+            ArAgingServiceInterface::class,
+            ArAgingService::class
+        );
+
+        $this->app->bind(
+            ArMonitoringRepositoryInterface::class,
+            ArMonitoringRepository::class
+        );
+
+        $this->app->bind(
+            ArMonitoringServiceInterface::class,
+            ArMonitoringService::class
         );
 
     }

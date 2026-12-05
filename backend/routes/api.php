@@ -84,6 +84,16 @@ Route::prefix('v1')
         |--------------------------------------------------------------------------
         */
         require __DIR__.'/api/budget-management/budgets.php';
+        /*
+        |--------------------------------------------------------------------------
+        | Accounts Receivable (FR-AR)
+        |--------------------------------------------------------------------------
+        */
+        require __DIR__.'/api/account-receivable/invoices.php';
+        require __DIR__.'/api/account-receivable/receipts.php';
+        require __DIR__.'/api/account-receivable/outstanding.php';
+        require __DIR__.'/api/account-receivable/aging.php';
+        require __DIR__.'/api/account-receivable/monitoring.php';
     });
 
 /*
