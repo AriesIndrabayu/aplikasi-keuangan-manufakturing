@@ -197,7 +197,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .topbar {
   position: relative;
-  z-index: 20;
+  z-index: 1000;
+  isolation: isolate;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -318,7 +320,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  z-index: 30;
+  z-index: 1001;
   width: 240px;
   padding: 6px;
   border: 1px solid var(--color-border);

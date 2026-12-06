@@ -414,4 +414,60 @@ return [
         'message' => 'Detail anggaran dengan periode, akun, dan dimensi tersebut sudah ada.',
     ],
 
+    /*
+     |--------------------------------------------------------------------------
+     | Accounts Receivable
+     |--------------------------------------------------------------------------
+     */
+    'CUSTOMER_NOT_FOUND' => [
+        'message' => 'Pelanggan dengan ID :customer_id tidak ditemukan.',
+    ],
+
+    'AR_DOCUMENT_NOT_DRAFT' => [
+        'message' => 'Hanya dokumen AR berstatus draft yang dapat diposting atau diubah.',
+    ],
+
+    'AR_INVOICE_DETAILS_EMPTY' => [
+        'message' => 'Invoice harus memiliki minimal satu detail.',
+    ],
+    'AR_INVOICE_TOTAL_INVALID' => [
+        'message' => 'Total invoice tidak valid. Total harus sama dengan subtotal dikurangi diskon ditambah pajak.',
+    ],
+
+    'AR_DOCUMENT_NOT_POSTED' => [
+        'message' => 'Dokumen harus berstatus posted.',
+    ],
+
+    'AR_INVOICE_NOT_POSTED' => [
+        'message' => 'Invoice harus berstatus posted.',
+    ],
+
+    'AR_RECEIPT_CUSTOMER_MISMATCH' => [
+        'message' => 'Pelanggan receipt dan invoice harus sama.',
+    ],
+
+    'AR_RECEIPT_ALLOCATION_AMOUNT_INVALID' => [
+        'message' => 'Nilai alokasi harus lebih besar dari nol.',
+    ],
+
+    'AR_RECEIPT_ALLOCATION_EXCEEDS_AVAILABLE' => [
+        'message' => 'Total alokasi melebihi sisa receipt yang tersedia.',
+    ],
+
+    'AR_INVOICE_ALLOCATION_EXCEEDS_OUTSTANDING' => [
+        'message' => 'Nilai alokasi melebihi outstanding invoice.',
+    ],
+
+    'AR_RECEIPT_HAS_ALLOCATIONS' => [
+        'message' => 'Penerimaan tidak dapat diubah karena sudah memiliki alokasi.',
+    ],
+
+    'AR_RECEIPT_NOT_DRAFT' => [
+        'message' => 'Penerimaan hanya dapat diproses jika berstatus draft.',
+    ],
+
+    'AR_RECEIPT_ALLOCATION_INVALID' => [
+        'message' => 'Alokasi penerimaan tidak valid. Pastikan penerimaan dan invoice berstatus posted, berasal dari pelanggan yang sama, serta jumlah alokasi tidak melebihi saldo penerimaan atau outstanding invoice.',
+    ],
+
 ];

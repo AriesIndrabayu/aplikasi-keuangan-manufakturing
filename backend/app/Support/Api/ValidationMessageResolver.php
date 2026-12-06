@@ -30,8 +30,13 @@ class ValidationMessageResolver
                 }
             }
 
+            // Jika rule tidak ditemukan di katalog, gunakan pesan Laravel.
+            if ($messages === []) {
+                $messages = $validator->errors()->get($attribute);
+            }
+
             if ($messages !== []) {
-                $result[$attribute] = $messages;
+                $result[$attribute] = array_values(array_unique($messages));
             }
         }
 

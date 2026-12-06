@@ -35,6 +35,12 @@ import JournalEntriesView from "../views/journal-entries/JournalEntriesView.vue"
 import JournalEntryDetailView from "../views/journal-entries/JournalEntryDetailView.vue";
 import BudgetsView from "../views/budgets/BudgetsView.vue";
 
+import ArInvoicesView from "../views/account-receivable/ArInvoicesView.vue";
+import ArReceiptsView from "../views/account-receivable/ArReceiptsView.vue";
+import ArOutstandingView from "../views/account-receivable/ArOutstandingView.vue";
+import ArAgingView from "../views/account-receivable/ArAgingView.vue";
+import ArMonitoringView from "../views/account-receivable/ArMonitoringView.vue";
+
 import setupRouterGuards from "./guards";
 
 const routes = [
@@ -353,6 +359,63 @@ const routes = [
           title: "Detail Journal Entry",
           requiresAuth: true,
           permission: "journal_entries.view",
+        },
+      },
+
+      // Accounts Receivable (AR)
+      {
+        path: "account-receivable/invoices",
+        name: "ar-invoices",
+        component: ArInvoicesView,
+        meta: {
+          title: "Invoice Customer",
+          requiresAuth: true,
+          permission: "ar_invoices.view",
+          menuRouteName: "api.v1.ar_invoices.index",
+        },
+      },
+      {
+        path: "account-receivable/receipts",
+        name: "ar-receipts",
+        component: ArReceiptsView,
+        meta: {
+          title: "Penerimaan Customer",
+          requiresAuth: true,
+          permission: "ar_receipts.view",
+          menuRouteName: "api.v1.ar_receipts.index",
+        },
+      },
+      {
+        path: "account-receivable/outstanding",
+        name: "ar-outstanding",
+        component: ArOutstandingView,
+        meta: {
+          title: "Outstanding Piutang",
+          requiresAuth: true,
+          permission: "ar_invoices.view",
+          menuRouteName: "api.v1.ar_outstanding.index",
+        },
+      },
+      {
+        path: "account-receivable/aging",
+        name: "ar-aging",
+        component: ArAgingView,
+        meta: {
+          title: "Aging Piutang",
+          requiresAuth: true,
+          permission: "ar_invoices.view",
+          menuRouteName: "api.v1.ar_aging.index",
+        },
+      },
+      {
+        path: "account-receivable/monitoring",
+        name: "ar-monitoring",
+        component: ArMonitoringView,
+        meta: {
+          title: "Monitoring Piutang",
+          requiresAuth: true,
+          permission: "ar_invoices.view",
+          menuRouteName: "api.v1.ar_monitoring.index",
         },
       },
     ],
