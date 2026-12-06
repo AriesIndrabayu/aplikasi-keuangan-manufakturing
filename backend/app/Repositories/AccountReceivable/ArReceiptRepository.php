@@ -52,7 +52,13 @@ class ArReceiptRepository implements ArReceiptRepositoryInterface
     public function findById(int $id): ?ArReceipt
     {
         return ArReceipt::query()
-            ->with(['customer', 'cashBankAccount', 'creator', 'poster', 'allocations'])
+            ->with([
+                'customer',
+                'cashBankAccount',
+                'creator',
+                'poster',
+                'allocations.invoice',
+            ])
             ->find($id);
     }
 
@@ -70,7 +76,7 @@ class ArReceiptRepository implements ArReceiptRepositoryInterface
             'cashBankAccount',
             'creator',
             'poster',
-            'allocations',
+            'allocations.invoice',
         ]);
     }
 

@@ -49,7 +49,12 @@ class ArReceiptResource extends JsonResource
                 : null
             ),
 
-            'allocations' => $this->whenLoaded('allocations'),
+            'allocations' => $this->whenLoaded(
+                'allocations',
+                fn () => ArReceiptAllocationResource::collection(
+                    $this->allocations
+                )
+            ),
         ];
     }
 }

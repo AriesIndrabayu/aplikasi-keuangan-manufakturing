@@ -1,3 +1,4 @@
+
 <script setup>
 import { computed } from "vue";
 
@@ -10,10 +11,19 @@ const props = defineProps({
     type: String,
     default: "",
   },
+
+  // Tipe input utama: text, date, number, email, password, dll.
   type: {
     type: String,
     default: "text",
   },
+
+  // Alias untuk kompatibilitas penggunaan input-type.
+  inputType: {
+    type: String,
+    default: "",
+  },
+
   name: {
     type: String,
     default: "",
@@ -23,6 +33,10 @@ const props = defineProps({
     default: "",
   },
   disabled: {
+    type: Boolean,
+    default: false,
+  },
+  readonly: {
     type: Boolean,
     default: false,
   },
@@ -38,7 +52,13 @@ const props = defineProps({
     type: String,
     default: "",
   },
+
+  // Batas nilai dan panjang input.
   min: {
+    type: [String, Number],
+    default: undefined,
+  },
+  max: {
     type: [String, Number],
     default: undefined,
   },
@@ -46,12 +66,52 @@ const props = defineProps({
     type: [String, Number],
     default: undefined,
   },
+  minlength: {
+    type: [String, Number],
+    default: undefined,
+  },
+  maxlength: {
+    type: [String, Number],
+    default: undefined,
+  },
+  pattern: {
+    type: String,
+    default: undefined,
+  },
+
+  // Atribut tambahan HTML input.
+  autocomplete: {
+    type: String,
+    default: undefined,
+  },
+  inputmode: {
+    type: String,
+    default: undefined,
+  },
+  autofocus: {
+    type: Boolean,
+    default: false,
+  },
+  multiple: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(["update:modelValue"]);
 
+const resolvedType = computed(
+  () => props.inputType || props.type,
+);
+
 const inputId = computed(() => {
   return props.name || `form-input-${Math.random().toString(36).slice(2, 9)}`;
+});
+
+const describedBy = computed(() => {
+  if (props.error) return `${inputId.value}-error`;
+  if (props.hint) return `${inputId.value}-hint`;
+  return undefined;
 });
 
 function handleInput(event) {
@@ -72,17 +132,24 @@ function handleInput(event) {
     <input
       :id="inputId"
       :name="name || undefined"
-      :type="type"
-      :min="min"
-      :step="step"
+      :type="resolvedType"
       :value="modelValue"
-      :placeholder="placeholder"
+      :placeholder="placeholder || undefined"
+      :min="min"
+      :max="max"
+      :step="step"
+      :minlength="minlength"
+      :maxlength="maxlength"
+      :pattern="pattern"
+      :autocomplete="autocomplete"
+      :inputmode="inputmode"
       :disabled="disabled"
+      :readonly="readonly"
       :required="required"
+      :autofocus="autofocus"
+      :multiple="multiple"
       :aria-invalid="error ? 'true' : 'false'"
-      :aria-describedby="
-        error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined
-      "
+      :aria-describedby="describedBy"
       class="form-input__control"
       :class="{ 'form-input__control--error': error }"
       @input="handleInput"
@@ -147,6 +214,11 @@ function handleInput(event) {
   cursor: not-allowed;
   background: var(--color-background);
   color: var(--color-text-muted);
+}
+
+.form-input__control:read-only {
+  cursor: default;
+  background: var(--color-background);
 }
 
 .form-input__control--error {

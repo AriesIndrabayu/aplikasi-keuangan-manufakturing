@@ -97,6 +97,35 @@ const MENU_CONFIG = {
     icon: "journal-text",
     to: "/general-ledger/journal-entries",
   },
+
+  ACCOUNTS_RECEIVABLE: {
+    icon: "wallet",
+  },
+
+  AR_INVOICES: {
+    icon: "file-earmark-text",
+    to: "/account-receivable/invoices",
+  },
+
+  AR_RECEIPTS: {
+    icon: "receipt",
+    to: "/account-receivable/receipts",
+  },
+
+  AR_OUTSTANDING: {
+    icon: "calculator",
+    to: "/account-receivable/outstanding",
+  },
+
+  AR_AGING: {
+    icon: "bar-chart",
+    to: "/account-receivable/aging",
+  },
+
+  AR_MONITORING: {
+    icon: "graph-up",
+    to: "/account-receivable/monitoring",
+  },
 };
 
 const SECTION_CONFIG = {
@@ -124,6 +153,13 @@ const SECTION_CONFIG = {
   GENERAL_LEDGER: "MODUL SISTEM",
   GENERAL_LEDGER_REPORT: "MODUL SISTEM",
   JOURNAL_ENTRIES: "MODUL SISTEM",
+
+  ACCOUNTS_RECEIVABLE: "MODUL SISTEM",
+  AR_INVOICES: "MODUL SISTEM",
+  AR_RECEIPTS: "MODUL SISTEM",
+  AR_OUTSTANDING: "MODUL SISTEM",
+  AR_AGING: "MODUL SISTEM",
+  AR_MONITORING: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {
