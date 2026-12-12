@@ -9,7 +9,13 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface AccountServiceInterface
 {
-    public function paginate(int $perPage = 15, ?string $search = null): LengthAwarePaginator;
+    public function paginate(
+        int $perPage = 15,
+        ?string $search = null,
+        ?bool $isActive = null,
+        ?array $accountTypes = null,
+        ?int $level = null,
+    ): LengthAwarePaginator;
 
     public function findById(int $id): ?Account;
 

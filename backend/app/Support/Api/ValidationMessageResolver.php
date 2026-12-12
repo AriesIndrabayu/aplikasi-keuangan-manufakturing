@@ -7,7 +7,8 @@ use Illuminate\Validation\Validator;
 class ValidationMessageResolver
 {
     /**
-     * Resolve validation errors using the API validation catalog.
+     * Resolve validation errors using custom messages
+     * and the API validation catalog.
      */
     public function resolve(Validator $validator): array
     {
@@ -19,7 +20,21 @@ class ValidationMessageResolver
             $messages = [];
 
             foreach ($rules as $rule => $parameters) {
+
+                // Prioritaskan pesan custom dari Validator.
+                $customMessage = $this->resolveCustomMessage(
+                    $validator,
+                    $attribute,
+                    $rule,
+                );
+
+                if ($customMessage !== null) {
+                    $messages[] = $customMessage;
+                    continue;
+                }
+
                 $message = $this->resolveRuleMessage(
+                    $validator,
                     $attribute,
                     $rule,
                     $parameters,
@@ -30,7 +45,7 @@ class ValidationMessageResolver
                 }
             }
 
-            // Jika rule tidak ditemukan di katalog, gunakan pesan Laravel.
+            // Jika rule tidak ditemukan di katalog, gunakan pesan Laravel (Fallback ke pesan Laravel).
             if ($messages === []) {
                 $messages = $validator->errors()->get($attribute);
             }
@@ -44,14 +59,39 @@ class ValidationMessageResolver
     }
 
     /**
+     * Resolve custom validation message.
+     */
+    protected function resolveCustomMessage(
+        Validator $validator,
+        string $attribute,
+        string $rule,
+    ): ?string {
+        $messages = $validator->errors()->get($attribute);
+
+        if ($messages === []) {
+            return null;
+        }
+
+        $ruleMessage = $validator->getMessageBag()
+            ->first($attribute);
+
+        return $ruleMessage !== ''
+            ? $ruleMessage
+            : null;
+    }
+
+    /**
      * Resolve a single validation rule message.
      */
     protected function resolveRuleMessage(
+        Validator $validator,
         string $attribute,
         string $rule,
         array $parameters = [],
     ): ?string {
         $catalogKey = $this->resolveCatalogKey(
+            $validator,
+            $attribute,
             strtolower($rule),
             $parameters,
         );
@@ -71,18 +111,45 @@ class ValidationMessageResolver
         );
     }
 
-    /**
-     * Resolve catalog key based on validation rule.
+     /**
+     * Resolve catalog key based on validation rule and attribute type.
      */
     protected function resolveCatalogKey(
+        Validator $validator,
+        string $attribute,
         string $rule,
         array $parameters = [],
     ): string {
-        if (
-            in_array($rule, ['max', 'min'], true)
-            && isset($parameters[0])
-        ) {
-            return "{$rule}.string";
+        if (in_array($rule, ['max', 'min'], true)) {
+            $rules = $validator->getRules()[$attribute] ?? [];
+
+            $type = 'numeric';
+
+            foreach ($rules as $attributeRule) {
+                $name = strtolower(
+                    explode(':', $attributeRule, 2)[0]
+                );
+
+                if ($name === 'string') {
+                    $type = 'string';
+                    break;
+                }
+
+                if ($name === 'array') {
+                    $type = 'array';
+                    break;
+                }
+
+                if (in_array(
+                    $name,
+                    ['integer', 'numeric'],
+                    true
+                )) {
+                    $type = 'numeric';
+                }
+            }
+
+            return "{$rule}.{$type}";
         }
 
         return $rule;

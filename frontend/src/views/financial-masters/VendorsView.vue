@@ -54,6 +54,10 @@ const taxCodeOptions = computed(() => [
     label: `${item.code} · ${item.name} (${Number(item.rate ?? 0).toLocaleString("id-ID", { maximumFractionDigits: 4 })}%)`,
   })),
 ]);
+const vendorTypeOptions = [
+  { value: "local", label: "Lokal" },
+  { value: "import", label: "Impor" },
+];
 
 async function loadTaxCodeOptions() {
   taxCodesLoading.value = true;
@@ -74,6 +78,7 @@ const columns = [
   { key: "number", label: "No.", width: "60px" },
   { key: "code", label: "Kode Vendor", width: "140px" },
   { key: "name", label: "Nama Vendor" },
+  { key: "vendor_type", label: "Jenis Vendor", width: "120px" },
   { key: "tax_code", label: "Tax Code", width: "180px" },
   { key: "tax_number", label: "NPWP", width: "170px" },
   { key: "phone", label: "Telepon", width: "130px" },
@@ -88,8 +93,15 @@ const formError = ref("");
 const fieldErrors = ref({});
 
 const emptyForm = () => ({
-  code: "", name: "", tax_code_id: "0", tax_number: "",
-  address: "", phone: "", email: "", is_active: true,
+  code: "",
+  name: "",
+  vendor_type: "local",
+  tax_code_id: "0",
+  tax_number: "",
+  address: "",
+  phone: "",
+  email: "",
+  is_active: true,
 });
 
 const form = ref(emptyForm());
@@ -111,6 +123,7 @@ function openEdit(item) {
   form.value = {
     code: item.code ?? "",
     name: item.name ?? "",
+    vendor_type: item.vendor_type ?? "local",
     tax_code_id: item.tax_code_id ? String(item.tax_code_id) : "0",
     tax_number: item.tax_number ?? "",
     address: item.address ?? "",
@@ -136,6 +149,9 @@ function validateForm() {
   else if (code.length > 30) errors.code = "Kode Vendor maksimal 30 karakter.";
   if (!name) errors.name = "Nama Vendor wajib diisi.";
   else if (name.length > 150) errors.name = "Nama Vendor maksimal 150 karakter.";
+  if (!["local", "import"].includes(form.value.vendor_type)) {
+    errors.vendor_type = "Jenis Vendor wajib dipilih.";
+  }
   if (taxNumber.length > 50) errors.tax_number = "NPWP maksimal 50 karakter.";
   if (phone.length > 30) errors.phone = "Nomor telepon maksimal 30 karakter.";
   if (email.length > 150) errors.email = "Email maksimal 150 karakter.";
@@ -161,6 +177,7 @@ async function saveVendor() {
   const payload = {
     code: form.value.code.trim().toUpperCase(),
     name: form.value.name.trim(),
+    vendor_type: form.value.vendor_type,
     tax_code_id: form.value.tax_code_id && form.value.tax_code_id !== "0" ? Number(form.value.tax_code_id) : null,
     tax_number: form.value.tax_number.trim() || null,
     address: form.value.address.trim() || null,
@@ -359,6 +376,12 @@ const actionDescription = computed(
             : 'Coba gunakan kata kunci pencarian lain.'
         "
       >
+        <template #cell-vendor_type="{ row }">
+          <span class="vendor-type">
+            {{ row.vendor_type === "import" ? "Impor" : "Lokal" }}
+          </span>
+        </template>
+
         <template #cell-tax_code="{ row }">
           <span v-if="row.tax_code">{{ row.tax_code.code }} · {{ row.tax_code.name }}</span>
           <span v-else class="vendor-muted">—</span>
@@ -487,6 +510,16 @@ const actionDescription = computed(
             :disabled="saving"
             :error="fieldErrors.name"
             :maxlength="150"
+            required
+          />
+          <FormSelect
+            v-model="form.vendor_type"
+            name="vendor-type"
+            label="Jenis Vendor"
+            :options="vendorTypeOptions"
+            placeholder="Pilih Jenis Vendor"
+            :disabled="saving"
+            :error="fieldErrors.vendor_type"
             required
           />
           <FormSelect

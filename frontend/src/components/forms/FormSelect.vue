@@ -1,5 +1,11 @@
 <script setup>
-import { computed, ref, watch } from "vue";
+import {
+  computed,
+  ref,
+  watch,
+  nextTick,
+  onBeforeUnmount,
+} from "vue";
 
 const props = defineProps({
   modelValue: {
@@ -38,6 +44,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  teleport: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(["update:modelValue"]);
@@ -45,6 +55,15 @@ const emit = defineEmits(["update:modelValue"]);
 const isOpen = ref(false);
 const searchQuery = ref("");
 const highlightedIndex = ref(0);
+
+const comboboxRef = ref(null);
+const dropdownRef = ref(null);
+
+const dropdownStyle = ref({
+  top: "0px",
+  left: "0px",
+  width: "0px",
+});
 
 const selectId = computed(
   () => props.name || `form-select-${Math.random().toString(36).slice(2, 9)}`,
@@ -79,12 +98,50 @@ watch(
   },
 );
 
-function openDropdown() {
+function updateDropdownPosition() {
+  if (!comboboxRef.value) return;
+
+  const rect = comboboxRef.value.getBoundingClientRect();
+
+  dropdownStyle.value = {
+    position: "fixed",
+    top: `${rect.bottom + 4}px`,
+    left: `${rect.left}px`,
+    width: `${rect.width}px`,
+    zIndex: "9999",
+  };
+}
+
+async function openDropdown() {
   if (props.disabled) return;
+
   searchQuery.value = "";
   highlightedIndex.value = 0;
   isOpen.value = true;
+
+  if (props.teleport) {
+    await nextTick();
+    updateDropdownPosition();
+  }
 }
+
+function handlePositionUpdate() {
+  if (isOpen.value && props.teleport) {
+    updateDropdownPosition();
+  }
+}
+
+watch(isOpen, (open) => {
+  if (!open || !props.teleport) return;
+
+  window.addEventListener("scroll", handlePositionUpdate, true);
+  window.addEventListener("resize", handlePositionUpdate);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", handlePositionUpdate, true);
+  window.removeEventListener("resize", handlePositionUpdate);
+});
 
 function closeDropdown() {
   isOpen.value = false;
@@ -143,7 +200,11 @@ function handleKeydown(event) {
       </span>
     </label>
 
-    <div class="form-select__combobox" :class="{ 'is-open': isOpen }">
+    <div
+      ref="comboboxRef"
+      class="form-select__combobox"
+      :class="{ 'is-open': isOpen }"
+    >
       <input
         :id="selectId"
         type="text"
@@ -184,34 +245,39 @@ function handleKeydown(event) {
         </svg>
       </button>
 
-      <div
-        v-if="isOpen"
-        :id="`${selectId}-listbox`"
-        class="form-select__options"
-        role="listbox"
-      >
-        <button
-          v-for="(option, index) in filteredOptions"
-          :key="String(option.value)"
-          type="button"
-          role="option"
-          :aria-selected="String(option.value) === String(modelValue)"
-          class="form-select__option"
-          :class="{
-            'form-select__option--active': index === highlightedIndex,
-            'form-select__option--selected':
-              String(option.value) === String(modelValue),
-          }"
-          @mousedown.prevent="chooseOption(option)"
-          @mouseenter="highlightedIndex = index"
+      <Teleport to="body" :disabled="!teleport">
+        <div
+          v-if="isOpen"
+          ref="dropdownRef"
+          :id="`${selectId}-listbox`"
+          class="form-select__options"
+          :class="{ 'form-select__options--teleported': teleport }"
+          :style="teleport ? dropdownStyle : undefined"
+          role="listbox"
         >
-          {{ option.label }}
-        </button>
+          <button
+            v-for="(option, index) in filteredOptions"
+            :key="String(option.value)"
+            type="button"
+            role="option"
+            :aria-selected="String(option.value) === String(modelValue)"
+            class="form-select__option"
+            :class="{
+              'form-select__option--active': index === highlightedIndex,
+              'form-select__option--selected':
+                String(option.value) === String(modelValue),
+            }"
+            @mousedown.prevent="chooseOption(option)"
+            @mouseenter="highlightedIndex = index"
+          >
+            {{ option.label }}
+          </button>
 
-        <div v-if="!filteredOptions.length" class="form-select__empty">
-          Tidak ada pilihan yang cocok.
+          <div v-if="!filteredOptions.length" class="form-select__empty">
+            Tidak ada pilihan yang cocok.
+          </div>
         </div>
-      </div>
+      </Teleport>
     </div>
 
     <small v-if="error" :id="`${selectId}-error`" class="form-select__error">
