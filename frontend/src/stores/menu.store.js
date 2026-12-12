@@ -126,6 +126,35 @@ const MENU_CONFIG = {
     icon: "graph-up",
     to: "/account-receivable/monitoring",
   },
+
+  ACCOUNTS_PAYABLE: {
+    icon: "wallet",
+  },
+
+  AP_MONITORING: {
+    icon: "graph-up",
+    to: "/account-payable/monitoring",
+  },
+
+  AP_OUTSTANDING: {
+    icon: "calculator",
+    to: "/account-payable/outstanding",
+  },
+
+  AP_AGING: {
+    icon: "bar-chart",
+    to: "/account-payable/aging",
+  },
+
+  AP_BILLS: {
+    icon: "file-earmark-text",
+    to: "/account-payable/bills",
+  },
+  AP_PAYMENTS: {
+    icon: "cash-stack",
+    to: "/account-payable/payments",
+  },
+
 };
 
 const SECTION_CONFIG = {
@@ -160,6 +189,13 @@ const SECTION_CONFIG = {
   AR_OUTSTANDING: "MODUL SISTEM",
   AR_AGING: "MODUL SISTEM",
   AR_MONITORING: "MODUL SISTEM",
+
+  ACCOUNTS_PAYABLE: "MODUL SISTEM",
+  AP_MONITORING: "MODUL SISTEM",
+  AP_OUTSTANDING: "MODUL SISTEM",
+  AP_AGING: "MODUL SISTEM",
+  AP_BILLS: "MODUL SISTEM",
+  AP_PAYMENTS: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {

@@ -21,6 +21,7 @@ class StoreVendorRequest extends FormRequest
         foreach ([
             'code',
             'name',
+            'vendor_type',
             'tax_number',
             'address',
             'phone',
@@ -70,6 +71,12 @@ class StoreVendorRequest extends FormRequest
                 'max:150',
             ],
 
+            'vendor_type' => [
+                'required',
+                'string',
+                Rule::in(['local', 'import']),
+            ],
+
             'tax_code_id' => [
                 'nullable',
                 'integer',
@@ -112,6 +119,8 @@ class StoreVendorRequest extends FormRequest
     {
         return [
             'tax_code_id.exists' => 'Tax Code tidak ditemukan, sudah dihapus, atau tidak aktif.',
+            'vendor_type.required' => 'Jenis vendor wajib dipilih.',
+            'vendor_type.in' => 'Jenis vendor hanya boleh local atau import.',
         ];
     }
 }

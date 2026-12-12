@@ -104,6 +104,34 @@ use App\Repositories\AccountReceivable\Contracts\ArMonitoringRepositoryInterface
 use App\Services\AccountReceivable\ArMonitoringService;
 use App\Services\AccountReceivable\Contracts\ArMonitoringServiceInterface;
 
+
+use App\Repositories\AccountPayable\ApBillRepository;
+use App\Repositories\AccountPayable\Contracts\ApBillRepositoryInterface;
+use App\Services\AccountPayable\ApBillService;
+use App\Services\AccountPayable\Contracts\ApBillServiceInterface;
+
+// Accounts Payable - Payment
+use App\Repositories\AccountPayable\ApPaymentRepository;
+use App\Repositories\AccountPayable\Contracts\ApPaymentRepositoryInterface;
+use App\Services\AccountPayable\ApPaymentService;
+use App\Services\AccountPayable\Contracts\ApPaymentServiceInterface;
+
+use App\Repositories\AccountPayable\ApAgingRepository;
+use App\Repositories\AccountPayable\Contracts\ApAgingRepositoryInterface;
+use App\Services\AccountPayable\ApAgingService;
+use App\Services\AccountPayable\Contracts\ApAgingServiceInterface;
+
+use App\Repositories\AccountPayable\ApOutstandingRepository;
+use App\Repositories\AccountPayable\Contracts\ApOutstandingRepositoryInterface;
+
+use App\Services\AccountPayable\ApOutstandingService;
+use App\Services\AccountPayable\Contracts\ApOutstandingServiceInterface;
+
+use App\Repositories\AccountPayable\ApMonitoringRepository;
+use App\Repositories\AccountPayable\Contracts\ApMonitoringRepositoryInterface;
+use App\Services\AccountPayable\ApMonitoringService;
+use App\Services\AccountPayable\Contracts\ApMonitoringServiceInterface;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -343,6 +371,60 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             ArMonitoringServiceInterface::class,
             ArMonitoringService::class
+        );
+
+        // Accounts Payable - Bill
+        $this->app->bind(
+            ApBillRepositoryInterface::class,
+            ApBillRepository::class
+        );
+
+        $this->app->bind(
+            ApBillServiceInterface::class,
+            ApBillService::class
+        );
+
+        // Accounts Payable - Payment
+        $this->app->bind(
+            ApPaymentRepositoryInterface::class,
+            ApPaymentRepository::class
+        );
+
+        $this->app->bind(
+            ApPaymentServiceInterface::class,
+            ApPaymentService::class
+        );
+
+        // Accounts Payable - Aging
+        $this->app->bind(
+            ApAgingRepositoryInterface::class,
+            ApAgingRepository::class
+        );
+
+        $this->app->bind(
+            ApAgingServiceInterface::class,
+            ApAgingService::class
+        );
+
+        // Accounts Payable - Outstanding
+        $this->app->bind(
+            ApOutstandingRepositoryInterface::class,
+            ApOutstandingRepository::class
+        );
+
+        $this->app->bind(
+            ApOutstandingServiceInterface::class,
+            ApOutstandingService::class
+        );
+
+        $this->app->bind(
+            ApMonitoringRepositoryInterface::class,
+            ApMonitoringRepository::class
+        );
+
+        $this->app->bind(
+            ApMonitoringServiceInterface::class,
+            ApMonitoringService::class
         );
 
     }

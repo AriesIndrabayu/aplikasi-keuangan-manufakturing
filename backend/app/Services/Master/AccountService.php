@@ -19,11 +19,20 @@ class AccountService implements AccountServiceInterface
 
     public function paginate(
         int $perPage = 15,
-        ?string $search = null
+        ?string $search = null,
+        ?bool $isActive = null,
+        ?array $accountTypes = null,
+        ?int $level = null,
     ): LengthAwarePaginator {
         $perPage = max(1, min($perPage, 100));
 
-        return $this->repository->paginate($perPage, $search);
+        return $this->repository->paginate(
+            $perPage,
+            $search,
+            $isActive,
+            $accountTypes,
+            $level
+        );
     }
 
     public function findById(int $id): ?Account

@@ -65,4 +65,40 @@ class Money
     {
         return self::compare($value, '0.00') > 0;
     }
+
+    /**
+     * Mengalikan quantity dengan unit price dan membulatkan
+     * hasil ke dua angka desimal menggunakan half-up rounding.
+     *
+     * Perhitungan dilakukan menggunakan BCMath tanpa float.
+     */
+    public static function multiply(
+        string|int $quantity,
+        string|int $unitPrice
+    ): string {
+        $quantity = trim((string) $quantity);
+        $unitPrice = self::normalize($unitPrice);
+
+        if (! preg_match('/^\d{1,14}(?:\.\d{1,4})?$/', $quantity)) {
+            throw new InvalidArgumentException(
+                'Format quantity tidak valid.'
+            );
+        }
+
+        $rawAmount = bcmul($quantity, $unitPrice, 6);
+
+        // Konversi ke satuan sen.
+        $cents = bcmul($rawAmount, '100', 4);
+
+        // Ambil bagian integer dan pecahan.
+        $wholeCents = bcdiv($cents, '1', 0);
+        $fraction = bcsub($cents, $wholeCents, 4);
+
+        // Pembulatan half-up.
+        if (bccomp($fraction, '0.5', 4) >= 0) {
+            $wholeCents = bcadd($wholeCents, '1', 0);
+        }
+
+        return bcdiv($wholeCents, '100', 2);
+    }
 }

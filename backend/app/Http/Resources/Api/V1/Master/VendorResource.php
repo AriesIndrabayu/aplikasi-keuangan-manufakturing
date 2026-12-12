@@ -15,6 +15,7 @@ class VendorResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'name' => $this->name,
+            'vendor_type' => $this->vendor_type,
             'tax_code_id' => $this->tax_code_id,
             'tax_number' => $this->tax_number,
             'address' => $this->address,

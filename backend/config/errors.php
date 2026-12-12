@@ -470,4 +470,74 @@ return [
         'message' => 'Alokasi penerimaan tidak valid. Pastikan penerimaan dan invoice berstatus posted, berasal dari pelanggan yang sama, serta jumlah alokasi tidak melebihi saldo penerimaan atau outstanding invoice.',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Accounts Payable
+    |--------------------------------------------------------------------------
+    */
+
+    'VENDOR_NOT_FOUND' => [
+        'message' => 'Vendor dengan ID :vendor_id tidak ditemukan.',
+    ],
+
+    'AP_DOCUMENT_NOT_DRAFT' => [
+        'message' => 'Hanya dokumen AP berstatus draft yang dapat diubah atau dihapus.',
+    ],
+
+    'AP_BILL_DETAILS_EMPTY' => [
+        'message' => 'Tagihan supplier harus memiliki minimal satu detail.',
+    ],
+
+    'AP_BILL_ACCOUNT_INVALID' => [
+        'message' => 'Akun detail tagihan harus berupa COA Asset atau Expense aktif level 4.',
+    ],
+
+    'AP_BILL_VENDOR_TYPE_INVALID' => [
+        'message' => 'Klasifikasi vendor tidak valid.',
+    ],
+
+    'AP_BILL_TOTAL_INVALID' => [
+        'message' => 'Total tagihan tidak valid. Total harus sama dengan subtotal dikurangi diskon ditambah pajak.',
+    ],
+
+    'AP_PAYMENT_AMOUNT_INVALID' => [
+        'message' => 'Nominal pembayaran tidak valid.',
+    ],
+
+    'AP_PAYMENT_NOT_FOUND' => [
+        'message' => 'Pembayaran supplier dengan ID :payment_id tidak ditemukan.',
+    ],
+
+    'AP_PAYMENT_ALLOCATION_INVALID' => [
+        'message' => 'Nominal alokasi pembayaran tidak valid.',
+    ],
+
+    'AP_PAYMENT_ALLOCATION_NOT_FOUND' => [
+        'message' => 'Alokasi pembayaran dengan ID :allocation_id tidak ditemukan.',
+    ],
+
+    'AP_PAYMENT_VENDOR_MISMATCH' => [
+        'message' => 'Vendor pembayaran harus sama dengan vendor tagihan.',
+    ],
+
+    'AP_PAYMENT_BILL_NOT_POSTED' => [
+        'message' => 'Alokasi hanya dapat dilakukan pada tagihan yang sudah diposting.',
+    ],
+
+    'AP_PAYMENT_ALLOCATION_EXCEEDS_OUTSTANDING' => [
+        'message' => 'Nominal alokasi melebihi outstanding tagihan.',
+    ],
+
+    'AP_PAYMENT_ALLOCATION_EXCEEDS_AMOUNT' => [
+        'message' => 'Total alokasi melebihi nominal pembayaran.',
+    ],
+
+    'AP_PAYMENT_ALLOCATION_TOTAL_INVALID' => [
+        'message' => 'Total alokasi harus sama dengan nominal pembayaran sebelum pembayaran diposting.',
+    ],
+
+    'AP_PAYMENT_CASH_BANK_TRANSACTION_INVALID' => [
+        'message' => 'Transaksi Cash/Bank yang terhubung dengan pembayaran tidak valid.',
+    ],
+
 ];

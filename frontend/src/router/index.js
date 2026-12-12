@@ -41,6 +41,13 @@ import ArOutstandingView from "../views/account-receivable/ArOutstandingView.vue
 import ArAgingView from "../views/account-receivable/ArAgingView.vue";
 import ArMonitoringView from "../views/account-receivable/ArMonitoringView.vue";
 
+import ApMonitoringView from "../views/account-payable/ApMonitoringView.vue";
+import ApOutstandingView from "../views/account-payable/ApOutstandingView.vue";
+import ApBillsView from "../views/account-payable/ApBillsView.vue";
+import ApPaymentsView from "../views/account-payable/ApPaymentsView.vue";
+import ApAgingView from "../views/account-payable/ApAgingView.vue";
+
+
 import setupRouterGuards from "./guards";
 
 const routes = [
@@ -418,6 +425,62 @@ const routes = [
           menuRouteName: "api.v1.ar_monitoring.index",
         },
       },
+      {
+        path: "account-payable/monitoring",
+        name: "ap-monitoring",
+        component: ApMonitoringView,
+        meta: {
+          title: "Monitoring Hutang",
+          requiresAuth: true,
+          permission: "ap_monitoring.view",
+          menuRouteName: "api.v1.ap_monitoring.index",
+        },
+      },
+      {
+        path: "account-payable/outstanding",
+        name: "ap-outstanding",
+        component: ApOutstandingView,
+        meta: {
+          title: "Outstanding Hutang",
+          requiresAuth: true,
+          permission: "ap_outstanding.view",
+          menuRouteName: "api.v1.ap_outstanding.index",
+        },
+      },
+      {
+        path: "account-payable/bills",
+        name: "ap-bills",
+        component: ApBillsView,
+        meta: {
+          title: "Tagihan Supplier",
+          requiresAuth: true,
+          permission: "ap_bills.view",
+          menuRouteName: "api.v1.ap_bills.index",
+        },
+      },
+      {
+        path: "account-payable/payments",
+        name: "ap-payments",
+        component: ApPaymentsView,
+        meta: {
+          title: "Pembayaran Supplier",
+          requiresAuth: true,
+          permission: "ap_payments.view",
+          menuRouteName: "api.v1.ap_payments.index",
+        },
+      },
+      {
+        path: "account-payable/aging",
+        name: "ap-aging",
+        component: ApAgingView,
+        meta: {
+          title: "Aging Hutang",
+          requiresAuth: true,
+          permission: "ap_aging.view",
+          menuRouteName: "api.v1.ap_aging.index",
+        },
+      },
+
     ],
   },
 

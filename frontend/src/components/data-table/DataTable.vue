@@ -23,13 +23,20 @@ defineProps({
     type: String,
     default: "Belum ada data yang tersedia.",
   },
+  minWidth: {
+    type: String,
+    default: "640px",
+  },
 });
 </script>
 
 <template>
   <div class="data-table">
     <div class="data-table__wrapper">
-      <table class="data-table__table">
+      <table
+        class="data-table__table"
+        :style="{ minWidth }"
+      >
         <thead>
           <tr>
             <th
@@ -44,8 +51,14 @@ defineProps({
         </thead>
 
         <tbody v-if="!loading && rows.length">
-          <tr v-for="(row, rowIndex) in rows" :key="row.id ?? rowIndex">
-            <td v-for="column in columns" :key="column.key">
+          <tr
+            v-for="(row, rowIndex) in rows"
+            :key="row.id ?? rowIndex"
+          >
+            <td
+              v-for="column in columns"
+              :key="column.key"
+            >
               <slot
                 :name="`cell-${column.key}`"
                 :row="row"
@@ -83,7 +96,6 @@ defineProps({
 
 .data-table__table {
   width: 100%;
-  min-width: 640px;
   border-collapse: collapse;
   background: var(--color-surface);
 }

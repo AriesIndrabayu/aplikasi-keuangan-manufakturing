@@ -11,8 +11,18 @@ class AccountRepository
 {
     public function paginate(
         int $perPage = 15,
-        ?string $search = null
+        ?string $search = null,
+        ?bool $isActive = null,
+        ?array $accountTypes = null,
+        ?int $level = null
     ): LengthAwarePaginator {
+        $levelPatterns = [
+            1 => '^[1-5]000$',
+            2 => '^[1-5][1-9]00$',
+            3 => '^[1-5][1-9]{2}0$',
+            4 => '^[1-5][1-9]{3}$',
+        ];
+
         return Account::query()
             ->with('parent:id,code,name')
             ->when(
@@ -24,6 +34,21 @@ class AccountRepository
                             ->orWhere('description', 'like', "%{$search}%");
                     });
                 }
+            )
+            ->when(
+                $isActive !== null,
+                fn ($query) => $query->where('is_active', $isActive)
+            )
+            ->when(
+                $accountTypes !== null && $accountTypes !== [],
+                fn ($query) => $query->whereIn('account_type', $accountTypes)
+            )
+            ->when(
+                $level !== null && isset($levelPatterns[$level]),
+                fn ($query) => $query->whereRaw(
+                    'code REGEXP ?',
+                    [$levelPatterns[$level]]
+                )
             )
             ->orderBy('code')
             ->paginate($perPage);

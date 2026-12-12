@@ -94,6 +94,17 @@ Route::prefix('v1')
         require __DIR__.'/api/account-receivable/outstanding.php';
         require __DIR__.'/api/account-receivable/aging.php';
         require __DIR__.'/api/account-receivable/monitoring.php';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Accounts Payable (FR-AP)
+        |--------------------------------------------------------------------------
+        */
+        require __DIR__.'/api/account-payable/bills.php';
+        require __DIR__.'/api/account-payable/payments.php';
+        require __DIR__.'/api/account-payable/aging.php';
+        require __DIR__.'/api/account-payable/outstanding.php';
+        require __DIR__.'/api/account-payable/monitoring.php';
     });
 
 /*

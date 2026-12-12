@@ -14,6 +14,8 @@ use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class AccountController extends ApiController
 {
@@ -26,9 +28,74 @@ class AccountController extends ApiController
 
     public function index(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->query(), [
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'search' => ['sometimes', 'nullable', 'string'],
+            'is_active' => [
+                            'sometimes',
+                            Rule::in(['true', 'false', '1', '0']),
+                        ],
+            'account_type' => ['sometimes', 'string'],
+            'level' => ['sometimes', 'integer', 'between:1,4'],
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
+            if ($request->filled('account_type')) {
+                $accountTypes = array_filter(
+                    array_map(
+                        'trim',
+                        explode(',', $request->query('account_type'))
+                    )
+                );
+
+                $allowedTypes = [
+                    'asset',
+                    'liability',
+                    'equity',
+                    'revenue',
+                    'expense',
+                ];
+
+                foreach ($accountTypes as $type) {
+                    if (! in_array($type, $allowedTypes, true)) {
+                        $validator->errors()->add(
+                            'account_type',
+                            "Jenis akun '{$type}' tidak valid."
+                        );
+                    }
+                }
+
+                if (empty($accountTypes)) {
+                    $validator->errors()->add(
+                        'account_type',
+                        'Jenis akun tidak boleh kosong.'
+                    );
+                }
+            }
+        });
+
+        $validated = $validator->validate();
+
+        $isActive = array_key_exists('is_active', $validated)
+            ? $request->boolean('is_active')
+            : null;
+
+        $accountTypes = isset($validated['account_type'])
+            ? array_values(array_filter(
+                array_map('trim', explode(',', $validated['account_type']))
+            ))
+            : null;
+
+        $level = isset($validated['level'])
+            ? (int) $validated['level']
+            : null;
+
         $accounts = $this->service->paginate(
-            (int) $request->integer('per_page', 15),
-            $request->string('search')->trim()->value()
+            (int) ($validated['per_page'] ?? 15),
+            $validated['search'] ?? null,
+            $isActive,
+            $accountTypes,
+            $level
         );
 
         return $this->collection(AccountResource::collection($accounts));
