@@ -69,6 +69,12 @@ defineProps({
             </td>
           </tr>
         </tbody>
+
+        <tfoot v-if="$slots.footer">
+          <tr>
+            <slot name="footer" />
+          </tr>
+        </tfoot>
       </table>
     </div>
 

@@ -97,6 +97,10 @@ const MENU_CONFIG = {
     icon: "journal-text",
     to: "/general-ledger/journal-entries",
   },
+  TRIAL_BALANCE: {
+    icon: "calculator",
+    to: "/general-ledger/trial-balance",
+  },
 
   ACCOUNTS_RECEIVABLE: {
     icon: "wallet",
@@ -182,6 +186,7 @@ const SECTION_CONFIG = {
   GENERAL_LEDGER: "MODUL SISTEM",
   GENERAL_LEDGER_REPORT: "MODUL SISTEM",
   JOURNAL_ENTRIES: "MODUL SISTEM",
+  TRIAL_BALANCE: "MODUL SISTEM",
 
   ACCOUNTS_RECEIVABLE: "MODUL SISTEM",
   AR_INVOICES: "MODUL SISTEM",
