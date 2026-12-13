@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\GeneralLedger\GeneralLedgerController;
+use App\Http\Controllers\Api\V1\GeneralLedger\TrialBalanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:api')
@@ -25,4 +26,9 @@ Route::middleware('auth:api')
             ->whereNumber('account')
             ->middleware('permission:general_ledger.view')
             ->name('accounts.transactions');
+
+        // Menampilkan laporan neraca saldo
+        Route::get('/trial-balance', [TrialBalanceController::class, 'index'])
+            ->middleware('permission:general_ledger.view')
+            ->name('trial_balance.index');
     });

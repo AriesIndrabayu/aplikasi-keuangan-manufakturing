@@ -35,6 +35,17 @@ const generalLedgerService = {
 
     return response.data;
   },
+
+  /**
+   * Mengambil laporan Neraca Saldo (Trial Balance).
+   */
+  async getTrialBalance(params = {}) {
+    const response = await apiClient.get("/general-ledger/trial-balance", {
+      params,
+    });
+
+    return response.data;
+  },
 };
 
 export default generalLedgerService;

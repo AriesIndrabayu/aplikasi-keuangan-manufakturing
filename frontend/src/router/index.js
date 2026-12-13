@@ -46,6 +46,7 @@ import ApOutstandingView from "../views/account-payable/ApOutstandingView.vue";
 import ApBillsView from "../views/account-payable/ApBillsView.vue";
 import ApPaymentsView from "../views/account-payable/ApPaymentsView.vue";
 import ApAgingView from "../views/account-payable/ApAgingView.vue";
+import TrialBalanceView from "../views/general-ledger/TrialBalanceView.vue";
 
 
 import setupRouterGuards from "./guards";
@@ -335,6 +336,17 @@ const routes = [
           requiresAuth: true,
           permission: "general_ledger.view",
           menuRouteName: "api.v1.general-ledger.accounts.index",
+        },
+      },
+      {
+        path: "general-ledger/trial-balance",
+        name: "trial-balance",
+        component: TrialBalanceView,
+        meta: {
+          title: "Neraca Saldo (Trial Balance)",
+          requiresAuth: true,
+          permission: "general_ledger.view",
+          menuRouteName: "api.v1.general_ledger.trial_balance.index",
         },
       },
       {
