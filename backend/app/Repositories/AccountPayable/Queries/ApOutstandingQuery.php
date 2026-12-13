@@ -15,19 +15,26 @@ class ApOutstandingQuery
      */
     public function build()
     {
+        /**
+         * Hanya alokasi dari pembayaran yang masih memiliki
+         * transaksi kas/bank berstatus posted yang diperhitungkan.
+         */
         $allocations = DB::table('ap_payment_allocations as a')
+            ->join('ap_payments as p', 'p.id', '=', 'a.ap_payment_id')
             ->join(
-                'ap_payments as p',
-                'p.id',
+                'cash_bank_transactions as cb',
+                'cb.id',
                 '=',
-                'a.ap_payment_id'
+                'p.cash_bank_transaction_id'
             )
             ->where('p.status', 'posted')
+            ->where('cb.status', 'posted')
             ->groupBy('a.ap_bill_id')
             ->selectRaw('
                 a.ap_bill_id,
                 SUM(a.allocated_amount) AS allocated_amount
             ');
+
 
         return DB::table('ap_bills as b')
             ->leftJoinSub(
