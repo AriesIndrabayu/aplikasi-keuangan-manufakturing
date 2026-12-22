@@ -159,6 +159,31 @@ const MENU_CONFIG = {
     to: "/account-payable/payments",
   },
 
+  FINANCIAL_REPORTS: {
+    icon: "file-earmark-bar-graph",
+  },
+
+  INCOME_STATEMENT: {
+    icon: "graph-up",
+    to: "/financial-reports/income-statement",
+  },
+  POSTED_TRANSACTIONS: {
+    icon: "journal-text",
+    to: "/financial-reports/posted-transactions",
+  },
+  BALANCE_SHEET: {
+    icon: "journal",
+    to: "/financial-reports/balance-sheet",
+  },
+  CASH_SUMMARY: {
+    icon: "cash-stack",
+    to: "/financial-reports/cash-summary",
+  },
+  CHANGES_IN_EQUITY: {
+    icon: "graph-up-arrow",
+    to: "/financial-reports/changes-in-equity",
+  },
+
 };
 
 const SECTION_CONFIG = {
@@ -201,6 +226,13 @@ const SECTION_CONFIG = {
   AP_AGING: "MODUL SISTEM",
   AP_BILLS: "MODUL SISTEM",
   AP_PAYMENTS: "MODUL SISTEM",
+
+  FINANCIAL_REPORTS: "MODUL SISTEM",
+  INCOME_STATEMENT: "MODUL SISTEM",
+  POSTED_TRANSACTIONS: "MODUL SISTEM",
+  BALANCE_SHEET: "MODUL SISTEM",
+  CASH_SUMMARY: "MODUL SISTEM",
+  CHANGES_IN_EQUITY: "MODUL SISTEM",
 };
 
 const createMenuItem = (menu, children = []) => {

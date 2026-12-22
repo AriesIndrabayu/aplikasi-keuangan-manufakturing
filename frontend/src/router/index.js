@@ -48,6 +48,11 @@ import ApPaymentsView from "../views/account-payable/ApPaymentsView.vue";
 import ApAgingView from "../views/account-payable/ApAgingView.vue";
 import TrialBalanceView from "../views/general-ledger/TrialBalanceView.vue";
 
+import IncomeStatementView from "../views/financial-reports/IncomeStatementView.vue";
+import PostedTransactionsView from "../views/financial-reports/PostedTransactionsView.vue";
+import BalanceSheetView from "../views/financial-reports/BalanceSheetView.vue";
+import CashSummaryView from "../views/financial-reports/CashSummaryView.vue";
+import ChangesInEquityView from "../views/financial-reports/ChangesInEquityView.vue";
 
 import setupRouterGuards from "./guards";
 
@@ -371,6 +376,16 @@ const routes = [
         },
       },
       {
+        path: "general-ledger/journal-entries/:id/edit",
+        name: "journal-entry-edit",
+        component: JournalEntryDetailView,
+        meta: {
+          title: "Edit Journal Entry",
+          requiresAuth: true,
+          permission: "journal_entries.update",
+        },
+      },
+      {
         path: "general-ledger/journal-entries/:id",
         name: "journal-entry-detail",
         component: JournalEntryDetailView,
@@ -490,6 +505,63 @@ const routes = [
           requiresAuth: true,
           permission: "ap_aging.view",
           menuRouteName: "api.v1.ap_aging.index",
+        },
+      },
+
+      // Financial Reports
+      {
+        path: "financial-reports/income-statement",
+        name: "income-statement",
+        component: IncomeStatementView,
+        meta: {
+          title: "Laporan Laba Rugi (Income Statement)",
+          requiresAuth: true,
+          permission: "financial_reports.view",
+          menuRouteName: "api.v1.financial_reports.income_statement",
+        },
+      },
+      {
+        path: "financial-reports/posted-transactions",
+        name: "posted-transactions",
+        component: PostedTransactionsView,
+        meta: {
+          title: "Posted Transactions",
+          requiresAuth: true,
+          permission: "financial_reports.view",
+          menuRouteName: "api.v1.financial_reports.posted_transactions",
+        },
+      },
+      {
+        path: "financial-reports/balance-sheet",
+        name: "balance-sheet",
+        component: BalanceSheetView,
+        meta: {
+          title: "Neraca (Balance Sheet)",
+          requiresAuth: true,
+          permission: "financial_reports.view",
+          menuRouteName: "api.v1.financial_reports.balance_sheet",
+        },
+      },
+      {
+        path: "financial-reports/cash-summary",
+        name: "cash-summary",
+        component: CashSummaryView,
+        meta: {
+          title: "Ringkasan Kas (Cash Summary)",
+          requiresAuth: true,
+          permission: "financial_reports.view",
+          menuRouteName: "api.v1.financial_reports.cash_summary",
+        },
+      },
+      {
+        path: "financial-reports/changes-in-equity",
+        name: "changes-in-equity",
+        component: ChangesInEquityView,
+        meta: {
+          title: "Perubahan Ekuitas (Changes in Equity)",
+          requiresAuth: true,
+          permission: "financial_reports.view",
+          menuRouteName: "api.v1.financial_reports.changes_in_equity",
         },
       },
 

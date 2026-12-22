@@ -345,6 +345,14 @@ return [
         'message' => 'Hanya Journal Entry berstatus draft yang dapat diposting atau diubah.',
     ],
 
+    'JOURNAL_DRAFT_PROTECTED' => [
+        'message' => 'Hanya draf jurnal manual tanpa kaitan transaksi lain yang dapat diedit atau dihapus.',
+    ],
+
+    'JOURNAL_DRAFT_CHANGED' => [
+        'message' => 'Jurnal telah berubah. Muat ulang dan periksa jurnal sebelum melanjutkan.',
+    ],
+
     'JOURNAL_NOT_POSTED' => [
         'message' => 'Journal Entry belum berstatus posted.',
     ],

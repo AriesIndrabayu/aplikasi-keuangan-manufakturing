@@ -87,6 +87,91 @@ class JournalPostingService implements JournalPostingServiceInterface
     }
 
     /**
+     * PUT mengganti isi draf dalam satu transaksi. Baris yang dipertahankan
+     * tetap memakai id lama. Baris yang tidak dikirim berarti dihapus.
+     */
+    public function updateDraft(int $id, array $data): JournalEntry
+    {
+        return DB::transaction(function () use ($id, $data) {
+            $journal = $this->lockManualDraft($id, (int) $data['draft_version']);
+            $period = $this->resolveAccountingPeriod($data['journal_date']);
+            $remaining = $journal->lines->keyBy('id');
+
+            if ($remaining->isNotEmpty() && $data['lines'] === []) {
+                throw new BusinessException('JOURNAL_LINES_EMPTY', 422);
+            }
+
+            $newLines = [];
+            foreach ($data['lines'] as $row) {
+                $values = $this->validateLine($row);
+
+                if (! isset($row['id'])) {
+                    $newLines[] = $values;
+                    continue;
+                }
+
+                // Hanya id milik jurnal ini yang boleh dipakai, masing-masing sekali.
+                $line = $remaining->pull((int) $row['id']);
+
+                if ($line === null) {
+                    throw new BusinessException('JOURNAL_LINE_INVALID', 422);
+                }
+
+                $line->fill($values)->saveOrFail();
+            }
+
+            if ($remaining->isNotEmpty()) {
+                $journal->lines()->whereKey($remaining->modelKeys())->delete();
+            }
+
+            if ($newLines !== []) {
+                $this->repository->addLines($journal, $newLines);
+            }
+
+            $journal->journal_date = $data['journal_date'];
+            $journal->accounting_period_id = $period->id;
+            $journal->description = $data['description'];
+            $journal->draft_version++;
+            $journal->saveOrFail();
+
+            return $this->findById($id);
+        }, 5);
+    }
+
+    public function deleteDraft(int $id, int $version): void
+    {
+        DB::transaction(function () use ($id, $version) {
+            $journal = $this->lockManualDraft($id, $version);
+
+            // SoftDeletes mempertahankan header dan seluruh baris jurnal.
+            $journal->deleteOrFail();
+        }, 5);
+    }
+
+    private function lockManualDraft(int $id, int $version): JournalEntry
+    {
+        $journal = $this->repository->findForUpdate($id);
+
+        if ($journal === null) {
+            throw new BusinessException('JOURNAL_NOT_FOUND', 404);
+        }
+
+        $this->ensureDraft($journal);
+
+        if (! $journal->isManualDraft() || $journal->reversal !== null) {
+            throw new BusinessException('JOURNAL_DRAFT_PROTECTED', 422);
+        }
+
+        if ($journal->draft_version !== $version) {
+            throw new BusinessException('JOURNAL_DRAFT_CHANGED', 409);
+        }
+
+        $this->assertPeriodOpen($journal);
+
+        return $journal;
+    }
+
+    /**
      * Menambahkan Journal Lines ke Journal Entry draft.
      */
     public function addLines(

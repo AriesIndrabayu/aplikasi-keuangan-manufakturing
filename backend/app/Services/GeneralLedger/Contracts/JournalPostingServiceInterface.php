@@ -24,6 +24,10 @@ interface JournalPostingServiceInterface
      */
     public function createDraft(array $data): JournalEntry;
 
+    public function updateDraft(int $id, array $data): JournalEntry;
+
+    public function deleteDraft(int $id, int $version): void;
+
     /**
      * Menambahkan Journal Lines ke Journal Entry draft.
      */

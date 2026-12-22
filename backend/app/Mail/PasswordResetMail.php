@@ -22,7 +22,7 @@ final class PasswordResetMail extends Mailable
     public function build(): self
     {
         return $this
-            ->subject('Reset Password - Sistem Monitoring Produksi')
+            ->subject('Reset Password - Sistem Keuangan')
             ->text('emails.password-reset');
     }
 }

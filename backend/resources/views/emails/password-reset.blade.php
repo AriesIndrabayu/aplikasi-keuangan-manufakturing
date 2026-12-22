@@ -1,7 +1,7 @@
 Halo {{ $user->name }},
 
 Kami menerima permintaan untuk melakukan reset password
-akun Sistem Monitoring Produksi Anda.
+akun Sistem Keuangan Anda.
 
 Informasi Reset Password
 ------------------------

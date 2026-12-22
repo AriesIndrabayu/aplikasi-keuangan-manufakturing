@@ -24,6 +24,17 @@ const journalEntryService = {
     return response.data;
   },
 
+  async updateJournalEntry(id, payload) {
+    const response = await apiClient.put(`/journal-entries/${id}`, payload);
+    return response.data;
+  },
+
+  async deleteJournalEntry(id, version) {
+    await apiClient.delete(`/journal-entries/${id}`, {
+      params: { draft_version: version },
+    });
+  },
+
   // Menambahkan journal lines ke jurnal draft.
   async addJournalEntryLines(id, payload) {
     const response = await apiClient.post(
