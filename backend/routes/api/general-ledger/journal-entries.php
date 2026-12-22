@@ -25,6 +25,16 @@ Route::middleware('auth:api')
             ->middleware('permission:journal_entries.create')
             ->name('store');
 
+        Route::put('/{journal_entry}', [JournalEntryController::class, 'update'])
+            ->whereNumber('journal_entry')
+            ->middleware('permission:journal_entries.update')
+            ->name('update');
+
+        Route::delete('/{journal_entry}', [JournalEntryController::class, 'destroy'])
+            ->whereNumber('journal_entry')
+            ->middleware('permission:journal_entries.delete')
+            ->name('destroy');
+
         // Menambahkan detail/baris jurnal
         Route::post('/{journal_entry}/lines', [JournalEntryController::class, 'addLines'])
             ->middleware('permission:journal_entries.update')

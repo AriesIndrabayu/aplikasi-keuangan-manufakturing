@@ -19,7 +19,7 @@ class UserWelcomeMail extends Mailable
     public function build(): self
     {
         return $this
-            ->subject('Akun User - Sistem Monitoring Produksi')
+            ->subject('Akun User - Sistem Keuangan')
             ->text('emails.user-welcome');
     }
 }

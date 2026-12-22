@@ -19,7 +19,7 @@ class SuperAdminWelcomeMail extends Mailable
     public function build(): self
     {
         return $this
-            ->subject('Akun Super Admin - Sistem Monitoring Produksi')
+            ->subject('Akun Super Admin - Sistem Keuangan')
             ->text('emails.super-admin-welcome');
     }
 }

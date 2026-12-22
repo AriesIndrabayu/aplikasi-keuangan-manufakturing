@@ -28,6 +28,11 @@ class JournalEntryResource extends JsonResource
 
             'status' => $this->status,
 
+            'draft_version' => $this->draft_version,
+            'can_modify_draft' => $this->resource->isManualDraft()
+                && $this->resource->relationLoaded('accountingPeriod')
+                && $this->accountingPeriod?->status === 'open',
+
             'reversal_of_id' => $this->reversal_of_id,
 
             'posted_at' => $this->posted_at?->toIso8601String(),

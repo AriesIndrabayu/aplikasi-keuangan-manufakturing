@@ -136,6 +136,11 @@ use App\Repositories\AccountPayable\Contracts\ApMonitoringRepositoryInterface;
 use App\Services\AccountPayable\ApMonitoringService;
 use App\Services\AccountPayable\Contracts\ApMonitoringServiceInterface;
 
+use App\Repositories\FinancialReports\Contracts\FinancialReportsRepositoryInterface;
+use App\Repositories\FinancialReports\FinancialReportsRepository;
+use App\Services\FinancialReports\Contracts\FinancialReportsServiceInterface;
+use App\Services\FinancialReports\FinancialReportsService;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -440,6 +445,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             ApMonitoringServiceInterface::class,
             ApMonitoringService::class
+        );
+
+        // Financial Reports
+        $this->app->bind(
+            FinancialReportsRepositoryInterface::class,
+            FinancialReportsRepository::class
+        );
+
+        $this->app->bind(
+            FinancialReportsServiceInterface::class,
+            FinancialReportsService::class
         );
 
     }

@@ -6,7 +6,7 @@
       <div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
           <h4 class="mb-0 fw-bold">
-            {{ isCreateMode ? "Buat Journal Entry" : "Detail Journal Entry" }}
+            {{ isCreateMode ? "Buat Journal Entry" : isEditMode ? "Edit Journal Entry" : "Detail Journal Entry" }}
           </h4>
           <span
             v-if="!isCreateMode"
@@ -20,7 +20,9 @@
           {{
             isCreateMode
               ? "Buat jurnal akuntansi dan masukkan detail transaksi."
-              : "Tinjau informasi, rincian transaksi, dan status jurnal."
+              : isEditMode
+                ? "Ubah tanggal, keterangan, dan rincian draf jurnal."
+                : "Tinjau informasi, rincian transaksi, dan status jurnal."
           }}
         </p>
       </div>
@@ -30,51 +32,67 @@
         :disabled="isBusy"
         @click="goBack"
       >
-        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+        <i class="bi bi-arrow-left me-1" /> Kembali ke Daftar
       </button>
     </div>
 
-    <div v-if="initialLoading" class="card border-0 shadow-sm">
+    <div
+      v-if="initialLoading"
+      class="card border-0 shadow-sm"
+    >
       <div class="card-body text-center py-5">
         <div
           class="spinner-border spinner-border-sm text-primary mb-3"
           role="status"
-        ></div>
-        <div class="text-muted">Memuat data Journal Entry...</div>
+        />
+        <div class="text-muted">
+          Memuat data Journal Entry...
+        </div>
       </div>
     </div>
 
+    <div
+      v-else-if="!isCreateMode && (!journal.id || (isEditMode && !canEditDraft))"
+      class="alert alert-warning"
+      role="alert"
+    >
+      {{ errorMessage || "Jurnal ini tidak dapat diedit. Buka Detail untuk meninjau statusnya." }}
+    </div>
     <template v-else>
       <div
         v-if="errorMessage"
+        ref="errorAlert"
         class="alert alert-danger d-flex align-items-start gap-2"
+        tabindex="-1"
         role="alert"
       >
-        <i class="bi bi-exclamation-triangle-fill mt-1"></i>
-        <div class="flex-grow-1">{{ errorMessage }}</div>
+        <i class="bi bi-exclamation-triangle-fill mt-1" />
+        <div class="flex-grow-1">
+          {{ errorMessage }}
+        </div>
         <button
           type="button"
           class="btn-close"
           aria-label="Tutup"
           @click="errorMessage = ''"
-        ></button>
+        />
       </div>
       <div
         v-if="successMessage"
         class="alert alert-success d-flex align-items-center gap-2"
         role="status"
       >
-        <i class="bi bi-check-circle-fill"></i><span>{{ successMessage }}</span>
+        <i class="bi bi-check-circle-fill" /><span>{{ successMessage }}</span>
       </div>
 
       <!-- Journal Header -->
       <section class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
-          <span class="je-section-icon"
-            ><i class="bi bi-journal-text"></i
-          ></span>
+          <span class="je-section-icon"><i class="bi bi-journal-text" /></span>
           <div>
-            <h6 class="mb-0 fw-semibold">Journal Header</h6>
+            <h6 class="mb-0 fw-semibold">
+              Journal Header
+            </h6>
             <small class="text-muted">Informasi utama pencatatan jurnal</small>
           </div>
         </div>
@@ -87,19 +105,17 @@
                 class="form-control bg-light"
                 :value="form.journal_number || 'Dibuat otomatis oleh sistem'"
                 readonly
-              />
+              >
             </div>
             <div class="col-12 col-md-6 col-lg-4">
-              <label class="form-label"
-                >Tanggal Jurnal <span class="text-danger">*</span></label
-              >
+              <label class="form-label">Tanggal Jurnal <span class="text-danger">*</span></label>
               <input
                 v-model="form.journal_date"
                 type="date"
                 class="form-control"
-                :disabled="!isCreateMode || isBusy"
+                :disabled="!(isCreateMode || canEditDraft) || isBusy"
                 required
-              />
+              >
             </div>
             <div class="col-12 col-md-6 col-lg-4">
               <label class="form-label">Periode Akuntansi</label>
@@ -108,15 +124,13 @@
                 class="form-control bg-light"
                 :value="periodLabel"
                 readonly
-              />
+              >
               <div class="form-text">
                 Periode ditentukan otomatis berdasarkan tanggal jurnal.
               </div>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label"
-                >Source Type <span class="text-danger">*</span></label
-              >
+              <label class="form-label">Source Type <span class="text-danger">*</span></label>
               <input
                 v-model.trim="form.source_type"
                 type="text"
@@ -125,13 +139,11 @@
                 maxlength="100"
                 :disabled="!isCreateMode || isBusy"
                 required
-              />
+              >
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label"
-                >Source ID
-                <span class="text-muted fw-normal">(Opsional)</span></label
-              >
+              <label class="form-label">Source ID
+                <span class="text-muted fw-normal">(Opsional)</span></label>
               <input
                 v-model="form.source_id"
                 type="number"
@@ -139,7 +151,7 @@
                 class="form-control"
                 placeholder="Masukkan Source ID"
                 :disabled="!isCreateMode || isBusy"
-              />
+              >
             </div>
             <div class="col-12">
               <label class="form-label">Keterangan Jurnal</label>
@@ -148,42 +160,37 @@
                 class="form-control"
                 rows="2"
                 placeholder="Tuliskan tujuan atau keterangan transaksi..."
-                :disabled="!isCreateMode || isBusy"
-              ></textarea>
+                :disabled="!(isCreateMode || canEditDraft) || isBusy"
+              />
             </div>
-            <div v-if="!isCreateMode" class="col-12">
+            <div
+              v-if="!isCreateMode"
+              class="col-12"
+            >
               <div class="je-journal-meta d-flex flex-wrap gap-3 gap-lg-4">
                 <div>
-                  <small class="text-muted d-block mb-1">Status Jurnal</small
-                  ><span
+                  <small class="text-muted d-block mb-1">Status Jurnal</small><span
                     class="badge rounded-pill"
                     :class="statusClass(journal.status)"
-                    >{{ journal.status || "-" }}</span
-                  >
+                  >{{ journal.status || "-" }}</span>
                 </div>
                 <div>
-                  <small class="text-muted d-block mb-1">Waktu Posting</small
-                  ><strong class="small">{{
+                  <small class="text-muted d-block mb-1">Waktu Posting</small><strong class="small">{{
                     formatDateTime(journal.posted_at)
                   }}</strong>
                 </div>
                 <div v-if="journal.posted_by_user">
-                  <small class="text-muted d-block mb-1">Diposting Oleh</small
-                  ><strong class="small">{{
+                  <small class="text-muted d-block mb-1">Diposting Oleh</small><strong class="small">{{
                     journal.posted_by_user.name
                   }}</strong>
                 </div>
                 <div v-if="journal.reversal_of_id">
-                  <small class="text-muted d-block mb-1">Reversal Dari</small
-                  ><strong class="small"
-                    >Journal ID #{{ journal.reversal_of_id }}</strong
-                  >
+                  <small class="text-muted d-block mb-1">Reversal Dari</small><strong class="small">Journal ID #{{ journal.reversal_of_id }}</strong>
                 </div>
                 <div v-if="journal.reversal">
-                  <small class="text-muted d-block mb-1">Jurnal Reversal</small
-                  ><strong class="small">{{
+                  <small class="text-muted d-block mb-1">Jurnal Reversal</small><strong class="small">{{
                     journal.reversal.journal_number ||
-                    `ID #${journal.reversal.id}`
+                      `ID #${journal.reversal.id}`
                   }}</strong>
                 </div>
               </div>
@@ -198,12 +205,12 @@
           class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-3 py-3"
         >
           <div class="d-flex align-items-center gap-2">
-            <span class="je-section-icon"><i class="bi bi-list-ul"></i></span>
+            <span class="je-section-icon"><i class="bi bi-list-ul" /></span>
             <div>
-              <h6 class="mb-0 fw-semibold">Journal Lines</h6>
-              <small class="text-muted"
-                >Rincian akun dan nilai debit atau kredit</small
-              >
+              <h6 class="mb-0 fw-semibold">
+                Journal Lines
+              </h6>
+              <small class="text-muted">Rincian akun dan nilai debit atau kredit</small>
             </div>
           </div>
           <button
@@ -213,7 +220,7 @@
             :disabled="isBusy"
             @click="addEmptyLine"
           >
-            <i class="bi bi-plus-lg me-1"></i> Tambah Baris
+            <i class="bi bi-plus-lg me-1" /> Tambah Baris
           </button>
         </div>
 
@@ -224,13 +231,25 @@
             <div>Cost Center</div>
             <div>Department</div>
             <div>Keterangan</div>
-            <div class="text-end">Debit (Rp)</div>
-            <div class="text-end">Kredit (Rp)</div>
-            <div v-if="canAddLines" class="text-center">Aksi</div>
+            <div class="text-end">
+              Debit (Rp)
+            </div>
+            <div class="text-end">
+              Kredit (Rp)
+            </div>
+            <div
+              v-if="canAddLines"
+              class="text-center"
+            >
+              Aksi
+            </div>
           </div>
 
-          <div v-if="lines.length === 0" class="text-center py-5 text-muted">
-            <i class="bi bi-inbox fs-4 d-block mb-2"></i>Belum ada Journal
+          <div
+            v-if="lines.length === 0"
+            class="text-center py-5 text-muted"
+          >
+            <i class="bi bi-inbox fs-4 d-block mb-2" />Belum ada Journal
             Lines.
           </div>
 
@@ -240,11 +259,16 @@
             class="je-lines-grid je-line-row"
             :class="{ 'je-line-new': line.isNew }"
           >
-            <div class="je-line-number">{{ index + 1 }}</div>
+            <div class="je-line-number">
+              {{ index + 1 }}
+            </div>
 
-            <div class="je-line-field je-line-account">
+            <div
+              class="je-line-field je-line-account"
+              data-label="Akun COA"
+            >
               <FormSelect
-                v-if="line.isNew && canAddLines"
+                v-if="canEditDraft || (line.isNew && canAddLines)"
                 v-model="line.account_id"
                 :name="`journal-line-account-${line.key}`"
                 :options="accountOptions"
@@ -252,14 +276,20 @@
                 hint="Cari kode atau nama akun."
                 :disabled="isBusy"
               />
-              <span v-else class="small fw-medium">{{
+              <span
+                v-else
+                class="small fw-medium"
+              >{{
                 accountLabel(line)
               }}</span>
             </div>
 
-            <div class="je-line-field">
+            <div
+              class="je-line-field"
+              data-label="Cost Center"
+            >
               <FormSelect
-                v-if="line.isNew && canAddLines"
+                v-if="canEditDraft || (line.isNew && canAddLines)"
                 v-model="line.cost_center_id"
                 :name="`journal-line-cost-center-${line.key}`"
                 :options="costCenterOptions"
@@ -267,14 +297,20 @@
                 hint="Cari kode atau nama Cost Center."
                 :disabled="isBusy"
               />
-              <span v-else class="small">{{
+              <span
+                v-else
+                class="small"
+              >{{
                 dimensionLabel(line.cost_center, costCenters)
               }}</span>
             </div>
 
-            <div class="je-line-field">
+            <div
+              class="je-line-field"
+              data-label="Department"
+            >
               <FormSelect
-                v-if="line.isNew && canAddLines"
+                v-if="canEditDraft || (line.isNew && canAddLines)"
                 v-model="line.department_id"
                 :name="`journal-line-department-${line.key}`"
                 :options="departmentOptions"
@@ -282,92 +318,126 @@
                 hint="Cari kode atau nama Department."
                 :disabled="isBusy"
               />
-              <span v-else class="small">{{
+              <span
+                v-else
+                class="small"
+              >{{
                 dimensionLabel(line.department, departments)
               }}</span>
             </div>
 
-            <div class="je-line-field">
+            <div
+              class="je-line-field"
+              data-label="Keterangan"
+            >
               <input
-                v-if="line.isNew && canAddLines"
+                v-if="canEditDraft || (line.isNew && canAddLines)"
                 v-model.trim="line.description"
                 type="text"
                 class="form-control form-control-sm je-description-input"
                 placeholder="Keterangan transaksi"
+                maxlength="255"
                 :disabled="isBusy"
-              />
-              <span v-else class="small je-description-text">{{
+              >
+              <span
+                v-else
+                class="small je-description-text"
+              >{{
                 line.description || "-"
               }}</span>
             </div>
 
-            <div class="je-line-field">
+            <div
+              class="je-line-field"
+              data-label="Debit (Rp)"
+            >
               <input
-                v-if="line.isNew && canAddLines"
-                v-model="line.debit"
-                type="number"
-                min="0"
-                step="0.01"
+                v-if="canEditDraft || (line.isNew && canAddLines)"
+                v-model.trim="line.debit"
+                :aria-label="`Debit baris ${index + 1}`"
+                type="text"
+                inputmode="decimal"
                 class="form-control form-control-sm text-end je-amount-input"
                 placeholder="0,00"
                 :disabled="isBusy"
                 @input="clearBalanceValidation"
-              />
-              <span v-else class="d-block text-end small je-money-value">{{
+              >
+              <span
+                v-else
+                class="d-block text-end small je-money-value"
+              >{{
                 formatMoney(line.debit)
               }}</span>
             </div>
 
-            <div class="je-line-field">
+            <div
+              class="je-line-field"
+              data-label="Kredit (Rp)"
+            >
               <input
-                v-if="line.isNew && canAddLines"
-                v-model="line.credit"
-                type="number"
-                min="0"
-                step="0.01"
+                v-if="canEditDraft || (line.isNew && canAddLines)"
+                v-model.trim="line.credit"
+                :aria-label="`Kredit baris ${index + 1}`"
+                type="text"
+                inputmode="decimal"
                 class="form-control form-control-sm text-end je-amount-input"
                 placeholder="0,00"
                 :disabled="isBusy"
                 @input="clearBalanceValidation"
-              />
-              <span v-else class="d-block text-end small je-money-value">{{
+              >
+              <span
+                v-else
+                class="d-block text-end small je-money-value"
+              >{{
                 formatMoney(line.credit)
               }}</span>
             </div>
 
-            <div v-if="canAddLines" class="je-line-action text-center">
+            <div
+              v-if="canAddLines"
+              class="je-line-action text-center"
+            >
               <button
-                v-if="line.isNew"
+                v-if="line.isNew || canEditDraft"
                 type="button"
                 class="btn btn-sm btn-outline-danger je-delete-button"
                 title="Hapus baris"
+                :aria-label="`Hapus baris ${index + 1}`"
                 :disabled="isBusy"
                 @click="removeLine(index)"
               >
-                <i class="bi bi-trash"></i>
+                <i class="bi bi-trash" />
               </button>
-              <span v-else class="text-muted">-</span>
+              <span
+                v-else
+                class="text-muted"
+              >-</span>
             </div>
           </div>
         </div>
         <div
-          v-if="canAddLines && lines.some((line) => line.isNew)"
-          class="border-top px-3 py-2 bg-light-subtle"
+          v-if="canEditDraft"
+          class="border-top px-3 py-2 bg-light-subtle small"
         >
-          <small class="text-muted"
-            ><i class="bi bi-info-circle me-1"></i>Baris baru dikirim ke backend
-            melalui tombol <strong>Simpan Journal Lines</strong>. Baris yang
-            sudah tersimpan tidak dapat diedit melalui API saat ini.</small
-          >
+          Isi debit atau kredit tanpa pemisah ribuan, maksimal dua angka desimal.
+          Perubahan dan penghapusan baris berlaku setelah klik <strong>Simpan Perubahan</strong>.
+        </div>
+        <div
+          v-else-if="!isCreateMode && hasNewLines"
+          class="border-top px-3 py-2 bg-light-subtle small"
+        >
+          Klik <strong>Simpan Journal Lines</strong> untuk menambahkan baris baru.
         </div>
       </section>
 
       <!-- Summary -->
       <section class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
-          <span class="je-section-icon"><i class="bi bi-calculator"></i></span>
+          <span class="je-section-icon"><i class="bi bi-calculator" /></span>
           <div>
-            <h6 class="mb-0 fw-semibold">Journal Summary</h6>
+            <h6 class="mb-0 fw-semibold">
+              Journal Summary
+            </h6>
             <small class="text-muted">Pemeriksaan keseimbangan jurnal</small>
           </div>
         </div>
@@ -376,7 +446,7 @@
             <div class="col-12 col-md-4">
               <div class="je-summary-card je-summary-card--debit h-100">
                 <div class="je-summary-label">
-                  <i class="bi bi-box-arrow-in-down me-1"></i>Total Debit
+                  <i class="bi bi-box-arrow-in-down me-1" />Total Debit
                 </div>
                 <div class="je-summary-value">
                   {{ formatMoney(totalDebit) }}
@@ -386,7 +456,7 @@
             <div class="col-12 col-md-4">
               <div class="je-summary-card je-summary-card--credit h-100">
                 <div class="je-summary-label">
-                  <i class="bi bi-box-arrow-up me-1"></i>Total Kredit
+                  <i class="bi bi-box-arrow-up me-1" />Total Kredit
                 </div>
                 <div class="je-summary-value">
                   {{ formatMoney(totalCredit) }}
@@ -402,9 +472,11 @@
                     : 'je-summary-card--unbalanced'
                 "
               >
-                <div class="je-summary-label">Selisih</div>
+                <div class="je-summary-label">
+                  Selisih
+                </div>
                 <div class="je-summary-value">
-                  {{ formatMoney(Math.abs(difference)) }}
+                  {{ formatMoney(difference < 0n ? -difference : difference) }}
                 </div>
               </div>
             </div>
@@ -425,32 +497,34 @@
                     ? 'bi-check-circle-fill'
                     : 'bi-exclamation-circle-fill'
                 "
-              ></i>
+              />
               {{ balanceStatusLabel }}
             </span>
-            <span v-if="balanceValidated" class="je-validation-indicator"
-              ><i class="bi bi-shield-check me-1"></i>Validasi backend
-              berhasil</span
-            >
+            <span
+              v-if="balanceValidated"
+              class="je-validation-indicator"
+            ><i class="bi bi-shield-check me-1" />Validasi backend
+              berhasil</span>
             <small
               v-else-if="
-                journal.status === 'draft' && isBalanced && !hasNewLines
+                !isEditMode && journal.status === 'draft' && isBalanced && !hasNewLines
               "
               class="text-muted"
-              >Jurnal seimbang secara perhitungan. Lakukan validasi backend
-              sebelum posting.</small
-            >
+            >Jurnal seimbang secara perhitungan. Lakukan validasi backend
+              sebelum posting.</small>
             <small
-              v-else-if="journal.status === 'draft' && hasNewLines"
+              v-else-if="!isEditMode && journal.status === 'draft' && hasNewLines"
               class="text-muted"
-              >Simpan baris baru terlebih dahulu sebelum validasi.</small
-            >
+            >Simpan baris baru terlebih dahulu sebelum validasi.</small>
           </div>
         </div>
       </section>
 
       <!-- Action Bar -->
-      <section class="card border-0 shadow-sm je-action-card">
+      <section
+        class="card border-0 shadow-sm je-action-card"
+        :class="{ 'position-static': isEditMode }"
+      >
         <div
           class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3 p-3"
         >
@@ -465,68 +539,108 @@
                 <span
                   v-if="isBusy"
                   class="spinner-border spinner-border-sm me-1"
-                ></span
-                ><i v-else class="bi bi-save me-1"></i>Simpan Draft
+                /><i
+                  v-else
+                  class="bi bi-save me-1"
+                />Simpan Draft
+              </button>
+            </template>
+            <template v-else-if="isEditMode">
+              <button
+                type="button"
+                class="btn btn-primary"
+                :disabled="isBusy || !canEditDraft || !form.journal_date"
+                @click="saveChanges"
+              >
+                <i
+                  class="bi bi-save me-1"
+                  aria-hidden="true"
+                />
+                {{ isBusy ? "Menyimpan..." : "Simpan Perubahan" }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                :disabled="isBusy"
+                @click="showDetail"
+              >
+                Batal
               </button>
             </template>
             <template v-else-if="journal.status === 'draft'">
               <button
+                v-if="canModify"
+                type="button"
+                class="btn btn-outline-primary"
+                :disabled="isBusy || hasNewLines"
+                @click="router.push({ name: 'journal-entry-edit', params: { id: journal.id } })"
+              >
+                <i
+                  class="bi bi-pencil-square me-1"
+                  aria-hidden="true"
+                />Edit
+              </button>
+              <button
+                v-if="canAddLines && hasNewLines"
                 type="button"
                 class="btn btn-outline-primary"
                 :disabled="isBusy || !hasNewLines"
                 @click="saveLines"
               >
-                <i class="bi bi-save me-1"></i>Simpan Journal Lines
+                <i class="bi bi-save me-1" />Simpan Journal Lines
               </button>
               <button
+                v-if="auth.hasPermission('journal_entries.validate')"
                 type="button"
                 class="btn btn-info text-white"
                 :disabled="isBusy || !canValidate"
                 @click="validateBalance"
               >
-                <i class="bi bi-shield-check me-1"></i>Validasi Balance
+                <i class="bi bi-shield-check me-1" />Validasi Balance
               </button>
               <button
+                v-if="auth.hasPermission('journal_entries.post')"
                 type="button"
                 class="btn btn-success"
                 :disabled="!canPostJournal"
                 @click="openConfirmModal('post')"
               >
-                <i class="bi bi-send-check me-1"></i>Posting Jurnal
+                <i class="bi bi-send-check me-1" />Posting Jurnal
               </button>
             </template>
             <template v-else-if="canReverseJournal">
               <div class="me-2">
-                <span class="badge text-bg-success"
-                  ><i class="bi bi-check-circle me-1"></i>Sudah Diposting</span
-                >
+                <span class="badge text-bg-success"><i class="bi bi-check-circle me-1" />Sudah Diposting</span>
                 <div class="small text-muted mt-1">
                   Jurnal posted tidak dapat diedit.
                 </div>
               </div>
               <button
+                v-if="auth.hasPermission('journal_entries.reverse')"
                 type="button"
                 class="btn btn-outline-danger"
                 :disabled="isBusy"
                 @click="openConfirmModal('reverse')"
               >
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Buat Reversal
+                <i class="bi bi-arrow-counterclockwise me-1" />Buat Reversal
               </button>
             </template>
             <template v-else>
-              <span class="badge" :class="statusClass(journal.status)">{{
+              <span
+                class="badge"
+                :class="statusClass(journal.status)"
+              >{{
                 journal.status === "reversed"
                   ? "Jurnal sudah direversal"
                   : journal.status === "posted"
                     ? "Jurnal reversal telah dibuat"
                     : journal.status
               }}</span>
-              <small class="text-muted"
-                >Tidak ada tindakan lanjutan yang tersedia.</small
-              >
+              <small class="text-muted">Tidak ada tindakan lanjutan yang tersedia.</small>
             </template>
           </div>
           <button
+            v-if="!isEditMode"
             type="button"
             class="btn btn-outline-secondary"
             :disabled="isBusy"
@@ -559,11 +673,13 @@
                   ? 'bi-send-check'
                   : 'bi-arrow-counterclockwise'
               "
-            ></i>
+            />
           </span>
 
           <div>
-            <p class="mb-2">{{ confirmModalDescription }}</p>
+            <p class="mb-2">
+              {{ confirmModalDescription }}
+            </p>
             <div class="je-confirm-target">
               <strong>{{ journal.journal_number || "Journal Entry" }}</strong>
               <span v-if="journal.journal_date">
@@ -597,19 +713,24 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, reactive, ref, watch } from "vue";
+import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
+import { useAuthStore } from "../../stores/auth.store";
 
 import apiClient from "../../services/api/client";
 import accountService from "../../services/api/account.service";
 import journalEntryService from "../../services/api/journal-entry.service";
-import { getApiErrorMessage } from "../../utils/apiError";
+import { getApiErrorMessage, getApiFieldErrors } from "../../utils/apiError";
 import FormSelect from "../../components/forms/FormSelect.vue";
 import AppButton from "../../components/common/AppButton.vue";
 import AppModal from "../../components/overlays/AppModal.vue";
 
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
+const isEditMode = computed(() => route.name === "journal-entry-edit");
+const originalDraft = ref("");
+let requestSequence = 0;
 
 const isCreateMode = computed(() => route.name === "journal-entry-create");
 
@@ -618,6 +739,10 @@ const journalId = computed(() => route.params.id);
 const initialLoading = ref(false);
 const isBusy = ref(false);
 const errorMessage = ref("");
+const errorAlert = ref(null);
+watch(errorMessage, (message) => {
+  if (message && isEditMode.value) errorAlert.value?.focus();
+}, { flush: "post" });
 const successMessage = ref("");
 const balanceValidated = ref(false);
 
@@ -674,8 +799,18 @@ const departmentOptions = computed(() => [
 
 let lineKey = 0;
 
-const canAddLines = computed(
-  () => isCreateMode.value || journal.status === "draft",
+const canModify = computed(() =>
+  journal.can_modify_draft === true &&
+  String(journal.id) === String(journalId.value) &&
+  auth.hasPermission("journal_entries.update") &&
+  auth.hasPermission("journal_entries.view"),
+);
+const canEditDraft = computed(() => isEditMode.value && canModify.value);
+const canAddLines = computed(() =>
+  isCreateMode.value || canEditDraft.value ||
+  (!isEditMode.value && journal.status === "draft" &&
+    journal.accounting_period?.status === "open" &&
+    auth.hasPermission("journal_entries.update")),
 );
 
 const hasNewLines = computed(() => lines.value.some((line) => line.isNew));
@@ -706,33 +841,38 @@ const balanceStatusLabel = computed(() => {
   return isBalanced.value ? "Balanced" : "Not Balanced";
 });
 
+// Nilai dipertahankan sebagai teks dan dihitung dalam sen agar tidak
+// kehilangan angka saat menyimpan ulang nilai DECIMAL(18,2).
+function decimal(value) {
+  const text = String(value ?? "").trim().replace(",", ".") || "0";
+  if (!/^\d{1,16}(?:\.\d{1,2})?$/.test(text)) return null;
+  const [whole, fraction = ""] = text.split(".");
+  return `${whole}.${fraction.padEnd(2, "0")}`;
+}
+
+function cents(value) {
+  const amount = decimal(value);
+  return amount === null ? 0n : BigInt(amount.replace(".", ""));
+}
+
 const totalDebit = computed(() =>
-  lines.value.reduce((total, line) => total + toAmount(line.debit), 0),
+  lines.value.reduce((total, line) => total + cents(line.debit), 0n),
 );
-
 const totalCredit = computed(() =>
-  lines.value.reduce((total, line) => total + toAmount(line.credit), 0),
+  lines.value.reduce((total, line) => total + cents(line.credit), 0n),
 );
-
-const difference = computed(
-  () => Math.round((totalDebit.value - totalCredit.value) * 100) / 100,
-);
-
-const isBalanced = computed(
-  () =>
-    lines.value.length > 0 &&
-    totalDebit.value > 0 &&
-    totalCredit.value > 0 &&
-    Math.abs(difference.value) < 0.001 &&
-    lines.value.every((line) => {
-      const debit = toAmount(line.debit);
-      const credit = toAmount(line.credit);
-
-      return (debit > 0 && credit === 0) || (credit > 0 && debit === 0);
-    }),
+const difference = computed(() => totalDebit.value - totalCredit.value);
+const isBalanced = computed(() =>
+  totalDebit.value > 0n && difference.value === 0n &&
+  lines.value.every((line) =>
+    decimal(line.debit) !== null && decimal(line.credit) !== null &&
+    (cents(line.debit) > 0n) !== (cents(line.credit) > 0n)),
 );
 
 const periodLabel = computed(() => {
+  if (isEditMode.value && form.journal_date !== journal.journal_date) {
+    return "Dihitung ulang saat disimpan";
+  }
   const period = journal.accounting_period;
 
   if (!period) {
@@ -742,18 +882,17 @@ const periodLabel = computed(() => {
   return `${period.name} (${period.start_date} s.d. ${period.end_date})`;
 });
 
-function toAmount(value) {
-  const amount = Number(value ?? 0);
-  return Number.isFinite(amount) && amount > 0 ? amount : 0;
-}
+const rupiah = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 function formatMoney(value) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value ?? 0));
+  const amount = typeof value === "bigint" ? value : cents(value);
+  const digits = amount.toString().padStart(3, "0");
+  return rupiah.format(`${digits.slice(0, -2)}.${digits.slice(-2)}`);
 }
 
 function formatDateTime(value) {
@@ -816,7 +955,7 @@ function addEmptyLine() {
 }
 
 function removeLine(index) {
-  if (!lines.value[index]?.isNew) return;
+  if (isBusy.value || (!canEditDraft.value && !lines.value[index]?.isNew)) return;
 
   lines.value.splice(index, 1);
   clearBalanceValidation();
@@ -825,6 +964,11 @@ function removeLine(index) {
 function normalizeExistingLine(line) {
   return {
     ...line,
+    account_id: String(line.account_id),
+    cost_center_id: String(line.cost_center_id ?? ""),
+    department_id: String(line.department_id ?? ""),
+    debit: String(line.debit ?? "0"),
+    credit: String(line.credit ?? "0"),
     key: ++lineKey,
     isNew: false,
   };
@@ -849,57 +993,116 @@ function extractCollection(response) {
   return [];
 }
 
+async function getAllPages(getPage) {
+  const items = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const response = await getPage({ page, per_page: 100 });
+    items.push(...extractCollection(response));
+    lastPage = Number(response?.meta?.pagination?.last_page ??
+      response?.data?.meta?.pagination?.last_page ?? 1);
+    page++;
+  } while (page <= lastPage);
+  return items.filter((item) => item.is_active && !item.deleted_at);
+}
+
 async function loadMasterData() {
   const results = await Promise.allSettled([
-    accountService.getAccounts({
-      page: 1,
-      per_page: 100,
-    }),
-    apiClient.get("/cost-centers", {
-      params: { page: 1, per_page: 100 },
-    }),
-    apiClient.get("/departments", {
-      params: { page: 1, per_page: 100 },
-    }),
+    getAllPages((params) => accountService.getAccounts(params)),
+    getAllPages((params) => apiClient.get("/cost-centers", { params })),
+    getAllPages((params) => apiClient.get("/departments", { params })),
   ]);
+  [accounts, costCenters, departments].forEach((target, i) => {
+    target.value = results[i].status === "fulfilled" ? results[i].value : [];
+  });
+}
 
-  if (results[0].status === "fulfilled") {
-    accounts.value = extractCollection(results[0].value).filter(
-      (item) => item.is_active && !item.deleted_at,
-    );
-  } else {
-    console.error("Gagal memuat COA:", results[0].reason);
+// Akun/dimensi yang sudah dipakai tetap dikenali bila daftar master terbatas.
+function includeSelectedOptions(rows) {
+  for (const [key, target] of [
+    ["account", accounts], ["cost_center", costCenters], ["department", departments],
+  ]) {
+    const ids = new Set(target.value.map((item) => String(item.id)));
+    for (const row of rows) {
+      const id = row[`${key}_id`];
+      if (!id || ids.has(String(id))) continue;
+      target.value.push(row[key] ?? { id, code: "ID", name: String(id) });
+      ids.add(String(id));
+    }
   }
+}
 
-  if (results[1].status === "fulfilled") {
-    costCenters.value = extractCollection(results[1].value).filter(
-      (item) => item.is_active && !item.deleted_at,
-    );
-  } else {
-    console.error("Gagal memuat Cost Center:", results[1].reason);
+function draftSnapshot() {
+  return JSON.stringify([form.journal_date, form.description, lines.value]);
+}
+
+function canLeave() {
+  if (isBusy.value && isEditMode.value && originalDraft.value) return false;
+  return !isEditMode.value || !originalDraft.value ||
+    originalDraft.value === draftSnapshot() ||
+    window.confirm("Perubahan belum disimpan. Tinggalkan halaman ini?");
+}
+
+onBeforeRouteLeave(canLeave);
+onBeforeRouteUpdate((to, from) =>
+  (to.name === from.name && to.params.id === from.params.id) || canLeave(),
+);
+
+function showDetail() {
+  return router.replace({ name: "journal-entry-detail", params: { id: journal.id } });
+}
+
+async function saveChanges() {
+  if (isBusy.value || !canEditDraft.value) return;
+  if (!form.journal_date) {
+    errorMessage.value = "Tanggal jurnal wajib diisi.";
+    return;
   }
-
-  if (results[2].status === "fulfilled") {
-    departments.value = extractCollection(results[2].value).filter(
-      (item) => item.is_active && !item.deleted_at,
-    );
-  } else {
-    console.error("Gagal memuat Department:", results[2].reason);
+  if (!lines.value.length && journal.lines?.length) {
+    errorMessage.value = "Sisakan minimal satu baris atau hapus draf dari daftar.";
+    return;
+  }
+  if (lines.value.length && !validateLines(lines.value)) return;
+  isBusy.value = true;
+  errorMessage.value = "";
+  successMessage.value = "";
+  try {
+    await journalEntryService.updateJournalEntry(journal.id, {
+      draft_version: journal.draft_version,
+      journal_date: form.journal_date,
+      description: form.description || null,
+      lines: lines.value.map(linePayload),
+    });
+    originalDraft.value = "";
+    balanceValidated.value = false;
+    await showDetail();
+    successMessage.value = "Perubahan draf jurnal berhasil disimpan.";
+  } catch (error) {
+    errorMessage.value = Object.values(getApiFieldErrors(error))[0] ||
+      getApiErrorMessage(error, "Perubahan draf gagal disimpan.");
+  } finally {
+    isBusy.value = false;
   }
 }
 
 async function loadJournal() {
   if (isCreateMode.value) return;
-
+  const request = ++requestSequence;
+  const id = journalId.value;
   initialLoading.value = true;
   errorMessage.value = "";
   balanceValidated.value = false;
 
   try {
-    const response = await journalEntryService.getJournalEntry(journalId.value);
+    const response = await journalEntryService.getJournalEntry(id);
+    if (request !== requestSequence) return;
 
     const data = unwrap(response);
 
+    if (!data?.id || String(data.id) !== String(id) || !Array.isArray(data.lines)) {
+      throw new Error("Data jurnal tidak lengkap. Muat ulang halaman.");
+    }
     Object.assign(journal, data);
 
     form.journal_number = data.journal_number ?? "";
@@ -908,14 +1111,18 @@ async function loadJournal() {
     form.source_id = data.source_id ?? "";
     form.description = data.description ?? "";
 
-    lines.value = (data.lines ?? []).map(normalizeExistingLine);
+    includeSelectedOptions(data.lines);
+    lines.value = data.lines.map(normalizeExistingLine);
+    originalDraft.value = canEditDraft.value ? draftSnapshot() : "";
   } catch (error) {
+    if (request !== requestSequence) return;
+    journal.id = null;
     errorMessage.value = getApiErrorMessage(
       error,
       "Data Journal Entry gagal dimuat.",
     );
   } finally {
-    initialLoading.value = false;
+    if (request === requestSequence) initialLoading.value = false;
   }
 }
 
@@ -946,14 +1153,11 @@ async function saveDraft() {
       );
     }
 
-    successMessage.value = "Journal Draft berhasil dibuat.";
-
     await router.replace({
       name: "journal-entry-detail",
       params: { id: data.id },
     });
-
-    await loadJournal();
+    successMessage.value = "Journal Draft berhasil dibuat.";
   } catch (error) {
     errorMessage.value = getApiErrorMessage(
       error,
@@ -964,55 +1168,43 @@ async function saveDraft() {
   }
 }
 
-function validateNewLines() {
-  const newLines = lines.value.filter((line) => line.isNew);
+function linePayload(line) {
+  return {
+    ...(line.id != null ? { id: line.id } : {}),
+    account_id: Number(line.account_id),
+    cost_center_id: line.cost_center_id ? Number(line.cost_center_id) : null,
+    department_id: line.department_id ? Number(line.department_id) : null,
+    description: line.description || null,
+    debit: decimal(line.debit),
+    credit: decimal(line.credit),
+  };
+}
 
-  if (newLines.length === 0) {
-    errorMessage.value = "Belum ada Journal Lines baru untuk disimpan.";
-    return false;
-  }
-
-  for (const [index, line] of newLines.entries()) {
-    const debit = toAmount(line.debit);
-    const credit = toAmount(line.credit);
-
+function validateLines(rows) {
+  for (const [index, line] of rows.entries()) {
     if (!line.account_id) {
-      errorMessage.value = `Baris ${index + 1}: COA wajib dipilih.`;
+      errorMessage.value = `Baris ${index + 1}: pilih akun COA.`;
       return false;
     }
-
-    if ((debit > 0 && credit > 0) || (debit === 0 && credit === 0)) {
-      errorMessage.value = `Baris ${index + 1}: isi debit atau kredit saja, dengan nominal lebih dari nol.`;
+    if (decimal(line.debit) === null || decimal(line.credit) === null ||
+        (cents(line.debit) > 0n) === (cents(line.credit) > 0n)) {
+      errorMessage.value = `Baris ${index + 1}: isi satu sisi debit atau kredit positif, maksimal 16 digit dan 2 desimal.`;
       return false;
     }
   }
-
   return true;
 }
 
 async function saveLines() {
-  if (!validateNewLines()) return;
+  const rows = lines.value.filter((line) => line.isNew);
+  if (isBusy.value || isEditMode.value || !canAddLines.value || !rows.length || !validateLines(rows)) return;
 
   isBusy.value = true;
   errorMessage.value = "";
   successMessage.value = "";
 
   try {
-    const payload = {
-      lines: lines.value
-        .filter((line) => line.isNew)
-        .map((line) => ({
-          account_id: Number(line.account_id),
-          cost_center_id: line.cost_center_id
-            ? Number(line.cost_center_id)
-            : null,
-          department_id: line.department_id ? Number(line.department_id) : null,
-          description: line.description || null,
-          debit: toAmount(line.debit).toFixed(2),
-          credit: toAmount(line.credit).toFixed(2),
-        })),
-    };
-
+    const payload = { lines: rows.map(linePayload) };
     await journalEntryService.addJournalEntryLines(journalId.value, payload);
 
     successMessage.value = "Journal Lines berhasil disimpan.";
@@ -1118,7 +1310,7 @@ async function postJournal() {
   successMessage.value = "";
 
   try {
-    await journalEntryService.postJournalEntry(journalId.value);
+    await journalEntryService.postJournalEntry(journalId.value, journal.draft_version);
 
     successMessage.value = "Journal Entry berhasil diposting.";
     balanceValidated.value = true;
@@ -1146,18 +1338,15 @@ async function reverseJournal() {
 
     const data = unwrap(response);
 
-    successMessage.value = "Jurnal reversal berhasil dibuat dan diposting.";
-
     if (data?.id) {
       await router.replace({
         name: "journal-entry-detail",
         params: { id: data.id },
       });
-
-      await loadJournal();
     } else {
       await loadJournal();
     }
+    successMessage.value = "Jurnal reversal berhasil dibuat dan diposting.";
   } catch (error) {
     errorMessage.value = getApiErrorMessage(
       error,
@@ -1172,15 +1361,35 @@ function goBack() {
   router.push({ name: "journal-entries" });
 }
 
-onMounted(async () => {
-  await loadMasterData();
-  await loadJournal();
+const mastersReady = loadMasterData();
+watch([() => route.name, journalId], async () => {
+  const request = ++requestSequence;
+  originalDraft.value = "";
+  journal.id = null;
+  journal.can_modify_draft = false;
+  balanceValidated.value = false;
+  errorMessage.value = "";
+  successMessage.value = "";
+  showConfirmModal.value = false;
+  lines.value = [];
+  initialLoading.value = true;
+  await mastersReady;
+  if (request !== requestSequence) return;
 
   if (isCreateMode.value) {
+    Object.assign(form, {
+      journal_number: "", journal_date: new Date().toLocaleDateString("en-CA"),
+      source_type: "manual_journal", source_id: "", description: "",
+    });
+    journal.accounting_period = null;
+    journal.status = "";
     addEmptyLine();
     addEmptyLine();
+    initialLoading.value = false;
+  } else {
+    await loadJournal();
   }
-});
+}, { immediate: true });
 </script>
 
 <style scoped>
@@ -1206,6 +1415,7 @@ onMounted(async () => {
   background: #f8fafc;
 }
 .je-lines-container {
+  container-type: inline-size;
   width: 100%;
   padding: 0 14px 12px;
   overflow: visible;
@@ -1431,7 +1641,18 @@ onMounted(async () => {
   font-size: 12px;
 }
 
-@media (max-width: 1250px) {
+@container (max-width: 1280px) {
+  .je-line-field::before {
+    display: block;
+    content: attr(data-label);
+    margin-bottom: 4px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .je-line-row > .je-line-field:nth-child(5) {
+    grid-column: 2 / 4;
+  }
   .je-lines-grid--header {
     display: none;
   }
@@ -1454,16 +1675,27 @@ onMounted(async () => {
 
   .je-line-row > .je-line-field:nth-child(3),
   .je-line-row > .je-line-field:nth-child(4),
-  .je-line-row > .je-line-field:nth-child(5),
   .je-line-row > .je-line-field:nth-child(6),
   .je-line-row > .je-line-field:nth-child(7) {
     grid-column: span 1;
   }
 
-  .je-line-action {
+  .je-line-row > .je-line-action {
     grid-column: 3;
     justify-self: end;
   }
+}
+@container (max-width: 520px) {
+  .je-line-row > .je-line-field:nth-child(3),
+  .je-line-row > .je-line-field:nth-child(4) {
+    grid-column: 2 / 4;
+  }
+  .je-line-row {
+    grid-template-columns: 18px repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .je-line-number { grid-row: 1 / span 6; }
+  .je-money-value { white-space: normal; overflow-wrap: anywhere; }
 }
 @media (max-width: 767.98px) {
   .je-detail-page {

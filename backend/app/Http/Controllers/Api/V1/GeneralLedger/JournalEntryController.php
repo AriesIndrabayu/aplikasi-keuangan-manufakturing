@@ -8,9 +8,11 @@ use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Requests\Api\V1\GeneralLedger\IndexJournalEntryRequest;
 use App\Http\Requests\Api\V1\GeneralLedger\StoreJournalEntryRequest;
 use App\Http\Requests\Api\V1\GeneralLedger\StoreJournalLinesRequest;
+use App\Http\Requests\Api\V1\GeneralLedger\UpdateJournalEntryRequest;
 use App\Http\Resources\Api\V1\GeneralLedger\JournalEntryResource;
 use App\Services\GeneralLedger\Contracts\JournalPostingServiceInterface;
 use App\Support\Api\ApiResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class JournalEntryController extends ApiController
@@ -60,6 +62,24 @@ class JournalEntryController extends ApiController
         return $this->created(
             new JournalEntryResource($journal)
         );
+    }
+
+    public function update(UpdateJournalEntryRequest $request, int $journal_entry)
+    {
+        $journal = $this->service->updateDraft($journal_entry, $request->validated());
+
+        return $this->success(new JournalEntryResource($journal));
+    }
+
+    public function destroy(Request $request, int $journal_entry)
+    {
+        $data = $request->validate([
+            'draft_version' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $this->service->deleteDraft($journal_entry, (int) $data['draft_version']);
+
+        return $this->noContent();
     }
 
     /**

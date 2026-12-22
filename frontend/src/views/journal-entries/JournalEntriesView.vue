@@ -1,10 +1,21 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { useAuthStore } from "../../stores/auth.store";
+import journalEntryService from "../../services/api/journal-entry.service";
+import { getApiErrorMessage } from "../../utils/apiError";
 import { useRouter } from "vue-router";
 
 import { useJournalEntries } from "../../composables/journal-entries/useJournalEntries";
 
 const router = useRouter();
+const auth = useAuthStore();
+const deleteDialog = ref(null);
+const selectedDraft = ref(null);
+const deleting = ref(false);
+const actionError = ref("");
+const notice = ref("");
+const mayEdit = computed(() => auth.hasPermission("journal_entries.update"));
+const mayDelete = computed(() => auth.hasPermission("journal_entries.delete"));
 
 const {
   tableRows,
@@ -112,6 +123,42 @@ function openDetail(journal) {
   });
 }
 
+function openEdit(journal) {
+  if (!mayEdit.value || !journal.can_modify_draft || deleting.value) return;
+  router.push({ name: "journal-entry-edit", params: { id: journal.id } });
+}
+
+function askDelete(journal) {
+  if (!mayDelete.value || !journal.can_modify_draft || deleting.value) return;
+  actionError.value = "";
+  notice.value = "";
+  selectedDraft.value = journal;
+  deleteDialog.value.showModal();
+}
+
+async function confirmDelete() {
+  const draft = selectedDraft.value;
+  if (!draft?.can_modify_draft || !mayDelete.value || deleting.value) return;
+
+  deleting.value = true;
+  actionError.value = "";
+  try {
+    await journalEntryService.deleteJournalEntry(draft.id, draft.draft_version);
+    notice.value = `Draf ${draft.journal_number} sudah dihapus dari daftar.`;
+    if (page.value > 1 && tableRows.value.length === 1 && tableRows.value[0].id === draft.id) {
+      page.value--;
+    }
+    await refreshData();
+  } catch (err) {
+    actionError.value = getApiErrorMessage(err, "Draf gagal dihapus.");
+    if ([404, 409, 422].includes(err.response?.status)) await refreshData();
+  } finally {
+    deleting.value = false;
+    deleteDialog.value?.close();
+    selectedDraft.value = null;
+  }
+}
+
 function createJournal() {
   router.push({ name: "journal-entry-create" });
 }
@@ -124,7 +171,9 @@ function createJournal() {
       class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"
     >
       <div>
-        <h4 class="fw-bold mb-1">Journal Entry</h4>
+        <h4 class="fw-bold mb-1">
+          Journal Entry
+        </h4>
         <p class="text-muted small mb-0">
           Daftar jurnal akuntansi dan riwayat pencatatan transaksi.
         </p>
@@ -137,11 +186,16 @@ function createJournal() {
           :disabled="loading"
           @click="refreshData"
         >
-          <i class="bi bi-arrow-clockwise me-1"></i>
+          <i class="bi bi-arrow-clockwise me-1" />
           Refresh
         </button>
-        <button type="button" class="btn btn-primary" @click="createJournal">
-          <i class="bi bi-plus-lg me-1"></i>
+        <button
+          v-if="auth.hasPermission('journal_entries.create')"
+          type="button"
+          class="btn btn-primary"
+          @click="createJournal"
+        >
+          <i class="bi bi-plus-lg me-1" />
           Buat Journal Entry
         </button>
       </div>
@@ -150,24 +204,25 @@ function createJournal() {
     <!-- Filters -->
     <section class="card border-0 shadow-sm mb-4">
       <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
-        <span class="je-list-section-icon"><i class="bi bi-funnel"></i></span>
+        <span class="je-list-section-icon"><i class="bi bi-funnel" /></span>
         <div>
-          <h6 class="mb-0 fw-semibold">Filter Journal Entry</h6>
-          <small class="text-muted"
-            >Cari dan saring jurnal berdasarkan kriteria</small
-          >
+          <h6 class="mb-0 fw-semibold">
+            Filter Journal Entry
+          </h6>
+          <small class="text-muted">Cari dan saring jurnal berdasarkan kriteria</small>
         </div>
       </div>
 
       <div class="card-body p-3 p-lg-4">
         <div class="row g-3 align-items-end">
           <div class="col-12 col-lg-4">
-            <label for="je-search" class="form-label small fw-medium"
-              >Pencarian</label
-            >
+            <label
+              for="je-search"
+              class="form-label small fw-medium"
+            >Pencarian</label>
             <div class="input-group">
               <span class="input-group-text bg-light">
-                <i class="bi bi-search text-muted"></i>
+                <i class="bi bi-search text-muted" />
               </span>
               <input
                 id="je-search"
@@ -175,15 +230,20 @@ function createJournal() {
                 type="search"
                 class="form-control"
                 placeholder="Cari nomor jurnal atau keterangan..."
-              />
+              >
             </div>
           </div>
 
           <div class="col-12 col-sm-6 col-lg-2">
-            <label for="je-status" class="form-label small fw-medium"
-              >Status Jurnal</label
+            <label
+              for="je-status"
+              class="form-label small fw-medium"
+            >Status Jurnal</label>
+            <select
+              id="je-status"
+              v-model="status"
+              class="form-select"
             >
-            <select id="je-status" v-model="status" class="form-select">
               <option
                 v-for="option in statusOptions"
                 :key="option.value"
@@ -195,27 +255,29 @@ function createJournal() {
           </div>
 
           <div class="col-12 col-sm-6 col-lg-2">
-            <label for="je-date-from" class="form-label small fw-medium"
-              >Tanggal Mulai</label
-            >
+            <label
+              for="je-date-from"
+              class="form-label small fw-medium"
+            >Tanggal Mulai</label>
             <input
               id="je-date-from"
               v-model="dateFrom"
               type="date"
               class="form-control"
-            />
+            >
           </div>
 
           <div class="col-12 col-sm-6 col-lg-2">
-            <label for="je-date-to" class="form-label small fw-medium"
-              >Tanggal Akhir</label
-            >
+            <label
+              for="je-date-to"
+              class="form-label small fw-medium"
+            >Tanggal Akhir</label>
             <input
               id="je-date-to"
               v-model="dateTo"
               type="date"
               class="form-control"
-            />
+            >
           </div>
 
           <div class="col-12 col-sm-6 col-lg-2">
@@ -225,7 +287,7 @@ function createJournal() {
               :disabled="!hasActiveFilters"
               @click="resetFilters"
             >
-              <i class="bi bi-arrow-counterclockwise me-1"></i>
+              <i class="bi bi-arrow-counterclockwise me-1" />
               Reset Filter
             </button>
           </div>
@@ -239,12 +301,77 @@ function createJournal() {
       class="alert alert-danger d-flex align-items-start gap-2"
       role="alert"
     >
-      <i class="bi bi-exclamation-circle-fill mt-1"></i>
+      <i class="bi bi-exclamation-circle-fill mt-1" />
       <div>
         <strong>Data Journal Entry gagal dimuat</strong>
-        <p class="small mb-0 mt-1">{{ error }}</p>
+        <p class="small mb-0 mt-1">
+          {{ error }}
+        </p>
       </div>
     </div>
+
+    <div
+      v-if="actionError"
+      class="alert alert-danger"
+      role="alert"
+    >
+      {{ actionError }}
+    </div>
+    <div
+      v-if="notice"
+      class="alert alert-success"
+      role="status"
+    >
+      {{ notice }}
+    </div>
+    <dialog
+      ref="deleteDialog"
+      class="je-confirm-delete shadow"
+      aria-labelledby="je-delete-title"
+      aria-describedby="je-delete-info"
+      @cancel="deleting && $event.preventDefault()"
+      @close="selectedDraft = null"
+    >
+      <h5
+        id="je-delete-title"
+        class="fw-bold"
+      >
+        Hapus draf jurnal?
+      </h5>
+      <p
+        id="je-delete-info"
+        class="mb-2"
+      >
+        Draf <strong>{{ selectedDraft?.journal_number }}</strong>
+        tanggal {{ formatDate(selectedDraft?.journal_date) }} akan dihapus
+        dari daftar. Data jurnal dan rinciannya tetap tersimpan sebagai arsip.
+      </p>
+      <p
+        v-if="selectedDraft?.description"
+        class="text-muted small text-break"
+      >
+        {{ selectedDraft.description }}
+      </p>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          autofocus
+          :disabled="deleting"
+          @click="deleteDialog.close()"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          :disabled="deleting"
+          @click="confirmDelete"
+        >
+          {{ deleting ? "Menghapus..." : "Hapus Draf" }}
+        </button>
+      </div>
+    </dialog>
 
     <!-- Journal table -->
     <section class="card border-0 shadow-sm">
@@ -252,14 +379,12 @@ function createJournal() {
         class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3"
       >
         <div class="d-flex align-items-center gap-2">
-          <span class="je-list-section-icon"
-            ><i class="bi bi-journal-text"></i
-          ></span>
+          <span class="je-list-section-icon"><i class="bi bi-journal-text" /></span>
           <div>
-            <h6 class="mb-0 fw-semibold">Daftar Journal Entry</h6>
-            <small class="text-muted"
-              >Daftar jurnal beserta status dan periode akuntansinya</small
-            >
+            <h6 class="mb-0 fw-semibold">
+              Daftar Journal Entry
+            </h6>
+            <small class="text-muted">Daftar jurnal beserta status dan periode akuntansinya</small>
           </div>
         </div>
         <span class="badge rounded-pill text-bg-light border je-list-total">
@@ -271,7 +396,9 @@ function createJournal() {
         <table class="table table-hover align-middle mb-0 je-list-table">
           <thead>
             <tr>
-              <th class="text-center">No.</th>
+              <th class="text-center">
+                No.
+              </th>
               <th>Nomor Jurnal</th>
               <th>Tanggal</th>
               <th>Periode Akuntansi</th>
@@ -279,38 +406,56 @@ function createJournal() {
               <th>Sumber</th>
               <th>Status</th>
               <th>Waktu Posting</th>
-              <th class="text-center">Aksi</th>
+              <th class="text-center">
+                Aksi
+              </th>
             </tr>
           </thead>
 
           <tbody>
             <tr v-if="loading">
-              <td colspan="9" class="py-5 text-center">
+              <td
+                colspan="9"
+                class="py-5 text-center"
+              >
                 <div
                   class="spinner-border spinner-border-sm text-primary mb-2"
                   role="status"
-                ></div>
+                />
                 <div class="small fw-semibold">
                   Memuat data Journal Entry...
                 </div>
-                <div class="text-muted small">Mohon tunggu sebentar.</div>
+                <div class="text-muted small">
+                  Mohon tunggu sebentar.
+                </div>
               </td>
             </tr>
 
             <tr v-else-if="!tableRows.length">
-              <td colspan="9" class="py-5 text-center">
+              <td
+                colspan="9"
+                class="py-5 text-center"
+              >
                 <div class="je-list-empty-icon mx-auto mb-3">
-                  <i class="bi bi-journal-x"></i>
+                  <i class="bi bi-journal-x" />
                 </div>
-                <div class="fw-semibold">Journal Entry tidak ditemukan</div>
+                <div class="fw-semibold">
+                  Journal Entry tidak ditemukan
+                </div>
                 <p class="text-muted small mb-0 mt-1">
                   Tidak ada jurnal yang sesuai dengan filter pencarian.
                 </p>
               </td>
             </tr>
 
-            <tr v-for="journal in tableRows" v-else :key="journal.id">
-              <td class="text-center text-muted">{{ journal.number }}</td>
+            <tr
+              v-for="journal in tableRows"
+              v-else
+              :key="journal.id"
+            >
+              <td class="text-center text-muted">
+                {{ journal.number }}
+              </td>
 
               <td>
                 <button
@@ -339,7 +484,10 @@ function createJournal() {
                     – {{ formatDate(journal.accounting_period.end_date) }}
                   </small>
                 </div>
-                <span v-else class="text-muted">-</span>
+                <span
+                  v-else
+                  class="text-muted"
+                >-</span>
               </td>
 
               <td class="je-list-description">
@@ -366,16 +514,49 @@ function createJournal() {
               </td>
 
               <td class="text-center">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline-primary je-list-view-button"
-                  title="Lihat detail jurnal"
-                  aria-label="Lihat detail jurnal"
-                  @click="openDetail(journal)"
+                <div
+                  class="je-row-actions"
+                  role="group"
+                  :aria-label="`Aksi ${journal.journal_number}`"
                 >
-                  <i class="bi bi-eye"></i>
-                  <span class="d-none d-xl-inline ms-1">Detail</span>
-                </button>
+                  <button
+                    v-if="mayEdit"
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    :disabled="!journal.can_modify_draft || deleting"
+                    :title="journal.can_modify_draft ? 'Edit draf' : 'Hanya untuk draf manual tanpa tautan pada periode terbuka'"
+                    @click="openEdit(journal)"
+                  >
+                    <i
+                      class="bi bi-pencil-square"
+                      aria-hidden="true"
+                    /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    :disabled="deleting"
+                    @click="openDetail(journal)"
+                  >
+                    <i
+                      class="bi bi-eye"
+                      aria-hidden="true"
+                    /> Detail
+                  </button>
+                  <button
+                    v-if="mayDelete"
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    :disabled="!journal.can_modify_draft || deleting"
+                    :title="journal.can_modify_draft ? 'Hapus draf' : 'Hanya untuk draf manual tanpa tautan pada periode terbuka'"
+                    @click="askDelete(journal)"
+                  >
+                    <i
+                      class="bi bi-trash"
+                      aria-hidden="true"
+                    /> Hapus
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -397,9 +578,10 @@ function createJournal() {
         <div
           class="d-flex flex-wrap align-items-center gap-2 je-list-pagination"
         >
-          <label for="je-per-page" class="small text-muted mb-0"
-            >Baris per halaman</label
-          >
+          <label
+            for="je-per-page"
+            class="small text-muted mb-0"
+          >Baris per halaman</label>
           <select
             id="je-per-page"
             :value="perPage"
@@ -407,10 +589,18 @@ function createJournal() {
             :disabled="loading"
             @change="changePerPage($event.target.value)"
           >
-            <option :value="10">10</option>
-            <option :value="15">15</option>
-            <option :value="25">25</option>
-            <option :value="50">50</option>
+            <option :value="10">
+              10
+            </option>
+            <option :value="15">
+              15
+            </option>
+            <option :value="25">
+              25
+            </option>
+            <option :value="50">
+              50
+            </option>
           </select>
 
           <button
@@ -419,7 +609,7 @@ function createJournal() {
             :disabled="loading || page <= 1"
             @click="changePage(page - 1)"
           >
-            <i class="bi bi-chevron-left me-1"></i>
+            <i class="bi bi-chevron-left me-1" />
             Sebelumnya
           </button>
 
@@ -434,7 +624,7 @@ function createJournal() {
             @click="changePage(page + 1)"
           >
             Berikutnya
-            <i class="bi bi-chevron-right ms-1"></i>
+            <i class="bi bi-chevron-right ms-1" />
           </button>
         </div>
       </div>
@@ -547,8 +737,30 @@ function createJournal() {
   background: #fee2e2;
 }
 
-.je-list-view-button {
-  min-width: 36px;
+.je-row-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.je-row-actions .btn {
+  font-size: 12px;
+}
+.je-row-actions .btn:disabled {
+  color: #64748b;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  opacity: 0.75;
+}
+.je-confirm-delete {
+  width: min(420px, 92vw);
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  color: #172033;
+}
+.je-confirm-delete::backdrop {
+  background: rgb(15 23 42 / 45%);
 }
 
 .je-list-empty-icon {

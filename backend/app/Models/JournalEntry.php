@@ -6,9 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JournalEntry extends Model
 {
+    use SoftDeletes;
+
+    public function isManualDraft(): bool
+    {
+        return $this->status === 'draft'
+            && in_array($this->source_type, ['manual_journal', 'manual'], true)
+            && $this->source_id === null
+            && $this->reversal_of_id === null
+            && $this->posted_at === null
+            && $this->posted_by === null
+            && ! $this->trashed();
+    }
+
     protected $fillable = [
         'journal_number',
         'journal_date',
