@@ -38,6 +38,10 @@ export function usePostedTransactions() {
   const error = ref("");
   const hasSearched = ref(false);
 
+  const exportingPdf = ref(false);
+  const exportingExcel = ref(false);
+  const exportError = ref("");
+
   // =====================================================
   // COMPUTED
   // =====================================================
@@ -205,6 +209,75 @@ export function usePostedTransactions() {
     hasSearched.value = false;
   }
 
+  async function exportTransactions(format) {
+    if (!hasValidPeriod.value) {
+      exportError.value = "Tanggal mulai dan tanggal akhir wajib diisi dengan periode yang valid.";
+      return;
+    }
+
+    const isPdf = format === "pdf";
+
+    if (!isPdf && format !== "excel") {
+      return;
+    }
+
+    const exportState = isPdf ? exportingPdf : exportingExcel;
+
+    if (exportState.value) return;
+
+    exportState.value = true;
+    exportError.value = "";
+
+    try {
+      const params = {
+        date_from: dateFrom.value,
+        date_to: dateTo.value,
+      };
+
+      if (search.value.trim()) {
+        params.search = search.value.trim();
+      }
+
+      const response =
+        await financialReportsService.exportPostedTransactions(format, params);
+
+      const blobUrl = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+
+      link.href = blobUrl;
+      link.download =
+        `posted-transactions-${dateFrom.value}-${dateTo.value}.${isPdf ? "pdf" : "xlsx"}`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => {
+        window.URL.revokeObjectURL(blobUrl);
+      }, 1000);
+    } catch (err) {
+      let exportErrorMessage = err;
+
+      if (err.response?.data instanceof Blob) {
+        try {
+          const errorData = await err.response.data.text();
+          err.response.data = JSON.parse(errorData);
+        } catch {
+          // Pertahankan error asli jika respons bukan JSON.
+        }
+      }
+
+      exportErrorMessage = getApiErrorMessage(
+        err,
+        `Gagal mengunduh laporan Posted Transactions ${format.toUpperCase()}.`,
+      );
+
+      exportError.value = exportErrorMessage;
+    } finally {
+      exportState.value = false;
+    }
+  }
+
   // =====================================================
   // RETURN
   // =====================================================
@@ -236,5 +309,11 @@ export function usePostedTransactions() {
     goToPage,
     changePerPage,
     resetFilter,
+
+    // Export
+    exportingPdf,
+    exportingExcel,
+    exportError,
+    exportTransactions,
   };
 }

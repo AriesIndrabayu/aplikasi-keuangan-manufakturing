@@ -18,6 +18,11 @@ const {
   hasSearched,
   applyFilter,
   resetFilter,
+
+  exportingPdf,
+  exportingExcel,
+  exportError,
+  exportIncomeStatement,
 } = useIncomeStatement();
 
 const columns = [
@@ -74,6 +79,33 @@ function formatDate(value) {
           Laporan pendapatan, beban, serta laba atau rugi perusahaan
           dalam periode tertentu.
         </p>
+      </div>
+      <div class="income-statement-header__actions">
+        <AppButton
+          variant="danger"
+          :loading="exportingPdf"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportIncomeStatement('pdf')"
+        >
+          <i
+            class="bi bi-file-earmark-pdf"
+            aria-hidden="true"
+          />
+          Export PDF
+        </AppButton>
+
+        <AppButton
+          variant="success"
+          :loading="exportingExcel"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportIncomeStatement('excel')"
+        >
+          <i
+            class="bi bi-file-earmark-excel"
+            aria-hidden="true"
+          />
+          Export Excel
+        </AppButton>
       </div>
     </header>
 
@@ -134,6 +166,14 @@ function formatDate(value) {
       title="Laporan laba rugi gagal dimuat"
     >
       {{ error }}
+    </AppAlert>
+
+    <AppAlert
+      v-if="exportError"
+      type="error"
+      title="Ekspor gagal"
+    >
+      {{ exportError }}
     </AppAlert>
 
     <!-- Period Information -->
@@ -325,6 +365,20 @@ function formatDate(value) {
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+
+.income-statement-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.income-statement-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .income-statement-header h1 {

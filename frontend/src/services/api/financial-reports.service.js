@@ -60,6 +60,42 @@ const financialReportsService = {
 
     return response.data;
   },
+
+  /**
+   * Mengunduh laporan ke format PDF atau Excel.
+   */
+  async exportReport(report, format, params = {}) {
+    const response = await apiClient.get(
+      `/financial-reports/${report}/export/${format}`,
+      {
+        params,
+        responseType: "blob",
+      },
+    );
+
+    return response;
+  },
+
+  async exportBalanceSheet(format, params = {}) {
+    return this.exportReport("balance-sheet", format, params);
+  },
+
+  async exportIncomeStatement(format, params = {}) {
+    return this.exportReport("income-statement", format, params);
+  },
+
+  async exportCashSummary(format, params = {}) {
+    return this.exportReport("cash-summary", format, params);
+  },
+
+  async exportChangesInEquity(format, params = {}) {
+    return this.exportReport("changes-in-equity", format, params);
+  },
+
+  async exportPostedTransactions(format, params = {}) {
+    return this.exportReport("posted-transactions", format, params);
+  },
+
 };
 
 export default financialReportsService;

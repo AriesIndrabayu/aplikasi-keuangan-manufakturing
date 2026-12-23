@@ -61,6 +61,10 @@ export function useIncomeStatement() {
   const error = ref("");
   const hasSearched = ref(false);
 
+  const exportingPdf = ref(false);
+  const exportingExcel = ref(false);
+  const exportError = ref("");
+
   // =====================================================
   // COMPUTED ACCOUNT GROUPS
   // =====================================================
@@ -165,6 +169,66 @@ export function useIncomeStatement() {
     hasSearched.value = false;
   }
 
+  async function exportIncomeStatement(format) {
+    if (!hasValidPeriod.value) {
+      exportError.value =
+        "Tanggal mulai dan tanggal akhir wajib diisi dengan periode yang valid.";
+      return;
+    }
+
+    const isPdf = format === "pdf";
+
+    if (!isPdf && format !== "excel") {
+      return;
+    }
+
+    const exportState = isPdf ? exportingPdf : exportingExcel;
+
+    if (exportState.value) return;
+
+    exportState.value = true;
+    exportError.value = "";
+
+    try {
+      const response =
+        await financialReportsService.exportIncomeStatement(format, {
+          date_from: dateFrom.value,
+          date_to: dateTo.value,
+        });
+
+      const blobUrl = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+
+      link.href = blobUrl;
+      link.download =
+        `income-statement-${dateFrom.value}-${dateTo.value}.${isPdf ? "pdf" : "xlsx"}`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => {
+        window.URL.revokeObjectURL(blobUrl);
+      }, 1000);
+    } catch (err) {
+      if (err.response?.data instanceof Blob) {
+        try {
+          const errorData = await err.response.data.text();
+          err.response.data = JSON.parse(errorData);
+        } catch {
+          // Pertahankan error asli jika respons bukan JSON.
+        }
+      }
+
+      exportError.value = getApiErrorMessage(
+        err,
+        `Gagal mengunduh laporan Income Statement ${format.toUpperCase()}.`,
+      );
+    } finally {
+      exportState.value = false;
+    }
+  }
+
   // =====================================================
   // RETURN
   // =====================================================
@@ -189,5 +253,11 @@ export function useIncomeStatement() {
     // Actions
     applyFilter,
     resetFilter,
+
+    // Export
+    exportingPdf,
+    exportingExcel,
+    exportError,
+    exportIncomeStatement,
   };
 }

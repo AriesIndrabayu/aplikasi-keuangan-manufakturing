@@ -760,6 +760,23 @@ class FinancialReportsRepository implements FinancialReportsRepositoryInterface
 
     public function getPostedTransactions(array $filters): array
     {
+        $perPage = (int) ($filters['per_page'] ?? 15);
+
+        return $this->postedTransactionsQuery($filters)
+            ->paginate($perPage)
+            ->toArray();
+    }
+
+    public function getPostedTransactionsForExport(array $filters): array
+    {
+        return $this->postedTransactionsQuery($filters)
+            ->get()
+            ->map(fn ($row): array => (array) $row)
+            ->all();
+    }
+
+    private function postedTransactionsQuery(array $filters)
+    {
         $query = DB::table('journal_lines')
             ->join(
                 'journal_entries',
@@ -828,13 +845,9 @@ class FinancialReportsRepository implements FinancialReportsRepositoryInterface
             });
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 15);
-
         return $query
             ->orderBy('journal_entries.journal_date')
             ->orderBy('journal_entries.id')
-            ->orderBy('journal_lines.id')
-            ->paginate($perPage)
-            ->toArray();
+            ->orderBy('journal_lines.id');
     }
 }

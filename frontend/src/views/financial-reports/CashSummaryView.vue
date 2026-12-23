@@ -7,8 +7,19 @@ import DataTable from "../../components/data-table/DataTable.vue";
 import AppAlert from "../../components/feedback/AppAlert.vue";
 
 const {
-  dateFrom, dateTo, accounts, totals, loading, error, hasSearched,
-  applyFilter, resetFilter,
+  dateFrom,
+  dateTo,
+  accounts,
+  totals,
+  loading,
+  error,
+  hasSearched,
+  exportingPdf,
+  exportingExcel,
+  exportError,
+  applyFilter,
+  resetFilter,
+  exportCashSummary,
 } = useCashSummary();
 
 const columns = [
@@ -60,6 +71,34 @@ function formatDate(value) {
           Laporan saldo dan pergerakan kas serta bank, termasuk penerimaan,
           pengeluaran, dan transfer antar akun kas/bank.
         </p>
+      </div>
+
+      <div class="cs-header__actions">
+        <AppButton
+          variant="danger"
+          :loading="exportingPdf"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportCashSummary('pdf')"
+        >
+          <i
+            class="bi bi-file-earmark-pdf"
+            aria-hidden="true"
+          />
+          Export PDF
+        </AppButton>
+
+        <AppButton
+          variant="success"
+          :loading="exportingExcel"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportCashSummary('excel')"
+        >
+          <i
+            class="bi bi-file-earmark-excel"
+            aria-hidden="true"
+          />
+          Export Excel
+        </AppButton>
       </div>
     </header>
 
@@ -115,6 +154,13 @@ function formatDate(value) {
       title="Laporan ringkasan kas gagal dimuat"
     >
       {{ error }}
+    </AppAlert>
+    <AppAlert
+      v-if="exportError"
+      type="error"
+      title="Ekspor gagal"
+    >
+      {{ exportError }}
     </AppAlert>
 
     <div
@@ -241,6 +287,19 @@ function formatDate(value) {
 
 <style scoped>
 .cash-summary-page { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cs-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .cs-header h1 { margin: 0; color: var(--color-text); font-size: 24px; font-weight: 700; }
 .cs-header p { margin: 8px 0 0; color: var(--color-text-muted); font-size: 13px; line-height: 1.6; }
 .cs-card { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }

@@ -50,4 +50,6 @@ interface FinancialReportsServiceInterface
      * @return array
      */
     public function getPostedTransactions(array $filters): array;
+
+    public function getPostedTransactionsForExport(array $filters): array;
 }
