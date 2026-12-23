@@ -141,6 +141,9 @@ use App\Repositories\FinancialReports\FinancialReportsRepository;
 use App\Services\FinancialReports\Contracts\FinancialReportsServiceInterface;
 use App\Services\FinancialReports\FinancialReportsService;
 
+use App\Services\Dashboard\Contracts\DashboardServiceInterface;
+use App\Services\Dashboard\DashboardService;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -456,6 +459,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             FinancialReportsServiceInterface::class,
             FinancialReportsService::class
+        );
+
+        $this->app->bind(
+            DashboardServiceInterface::class,
+            DashboardService::class
         );
 
     }

@@ -31,6 +31,7 @@ Route::prefix('v1')
 
         require __DIR__.'/api/auth.php';
         require __DIR__.'/api/foundation.php';
+        require __DIR__.'/api/dashboard.php';
 
         /*
         |--------------------------------------------------------------------------
