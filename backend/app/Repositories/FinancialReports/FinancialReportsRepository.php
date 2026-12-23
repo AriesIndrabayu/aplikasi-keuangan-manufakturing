@@ -9,16 +9,48 @@ use Illuminate\Support\Facades\DB;
 
 class FinancialReportsRepository implements FinancialReportsRepositoryInterface
 {
+
     public function getBalanceSheet(string $asOfDate): array
     {
-        return DB::table('accounts')
-            ->join('journal_lines', 'journal_lines.account_id', '=', 'accounts.id')
-            ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
-            ->whereIn('accounts.account_type', ['asset', 'liability', 'equity'])
+        // 1. Identifikasi Fiscal Year yang mencakup tanggal neraca.
+        $fiscalYear = DB::table('fiscal_years')
+            ->whereNull('deleted_at')
+            ->whereDate('start_date', '<=', $asOfDate)
+            ->whereDate('end_date', '>=', $asOfDate)
+            ->first();
+
+        if ($fiscalYear === null) {
+            throw new \RuntimeException(
+                "Fiscal Year tidak ditemukan untuk tanggal {$asOfDate}."
+            );
+        }
+
+        // 2. Ambil saldo akun Asset, Liability, dan Equity.
+        $balanceSheet = DB::table('accounts')
+            ->join(
+                'journal_lines',
+                'journal_lines.account_id',
+                '=',
+                'accounts.id'
+            )
+            ->join(
+                'journal_entries',
+                'journal_entries.id',
+                '=',
+                'journal_lines.journal_entry_id'
+            )
+            ->whereIn('accounts.account_type', [
+                'asset',
+                'liability',
+                'equity',
+            ])
             ->whereNotExists(function ($query): void {
                 $query->selectRaw('1')
                     ->from('accounts as child_accounts')
-                    ->whereColumn('child_accounts.parent_id', 'accounts.id');
+                    ->whereColumn(
+                        'child_accounts.parent_id',
+                        'accounts.id'
+                    );
             })
             ->whereIn('journal_entries.status', ['posted', 'reversed'])
             ->whereNotNull('journal_entries.posted_at')
@@ -52,8 +84,49 @@ class FinancialReportsRepository implements FinancialReportsRepositoryInterface
             )
             ->orderBy('accounts.code')
             ->get()
-            ->toArray();
+            ->all();
+
+        // 3. Hitung laba/rugi berjalan sejak awal Fiscal Year.
+        $earnings = DB::table('accounts as a')
+            ->join('journal_lines as jl', 'jl.account_id', '=', 'a.id')
+            ->join('journal_entries as je', 'je.id', '=', 'jl.journal_entry_id')
+            ->whereIn('a.account_type', ['revenue', 'expense'])
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('accounts as child_accounts')
+                    ->whereColumn('child_accounts.parent_id', 'a.id');
+            })
+            ->whereIn('je.status', ['posted', 'reversed'])
+            ->whereNotNull('je.posted_at')
+            ->whereDate('je.journal_date', '>=', $fiscalYear->start_date)
+            ->whereDate('je.journal_date', '<=', $asOfDate)
+            ->selectRaw(
+                'COALESCE(
+                    SUM(jl.credit - jl.debit),
+                    0
+                ) as current_year_earnings'
+            )
+            ->value('current_year_earnings');
+
+        $currentYearEarnings = (float) $earnings;
+
+        // 4. Tambahkan laba/rugi berjalan sebagai bagian Equity.
+        $balanceSheet[] = (object) [
+            'account_id' => null,
+            'parent_id' => null,
+            'account_code' => 'CURRENT_YEAR_EARNINGS',
+            'account_name' => 'Laba (Rugi) Tahun Berjalan',
+            'account_type' => 'equity',
+            'normal_balance' => 'credit',
+            'report_mapping' => null,
+            'total_debit' => max(-$currentYearEarnings, 0),
+            'total_credit' => max($currentYearEarnings, 0),
+            'balance' => $currentYearEarnings,
+        ];
+
+        return $balanceSheet;
     }
+
 
     public function getIncomeStatement(
         string $dateFrom,
@@ -551,18 +624,10 @@ class FinancialReportsRepository implements FinancialReportsRepositoryInterface
             ->whereDate('je.journal_date', '>=', $dateFrom)
             ->whereDate('je.journal_date', '<=', $dateTo)
             ->selectRaw(
-                "COALESCE(
-                    SUM(
-                        CASE
-                            WHEN a.account_type = 'revenue'
-                            THEN jl.credit - jl.debit
-                            WHEN a.account_type = 'expense'
-                            THEN jl.debit - jl.credit
-                            ELSE 0
-                        END
-                    ),
+                'COALESCE(
+                    SUM(jl.credit - jl.debit),
                     0
-                ) as net_profit_loss"
+                ) as net_profit_loss'
             )
             ->value('net_profit_loss');
 

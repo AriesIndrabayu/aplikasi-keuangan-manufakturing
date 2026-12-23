@@ -60,3 +60,5 @@ desktop.ini
 *.temp
 *.zip
 backend/backend.zip
+# Generated route listing
+/backend/routes_aktif.json
