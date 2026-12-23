@@ -21,6 +21,10 @@ const {
   goToPage,
   changePerPage,
   resetFilter,
+  exportingPdf,
+  exportingExcel,
+  exportError,
+  exportTransactions,
 } = usePostedTransactions();
 
 const columns = [
@@ -97,6 +101,27 @@ function statusClass(status) {
           termasuk transaksi yang telah dibalik.
         </p>
       </div>
+      <div class="pt-header__actions">
+        <AppButton
+          variant="danger"
+          :loading="exportingPdf"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportTransactions('pdf')"
+        >
+          <i class="bi bi-file-earmark-pdf" aria-hidden="true" />
+          Export PDF
+        </AppButton>
+
+        <AppButton
+          variant="success"
+          :loading="exportingExcel"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportTransactions('excel')"
+        >
+          <i class="bi bi-file-earmark-excel" aria-hidden="true" />
+          Export Excel
+        </AppButton>
+      </div>
     </header>
 
     <!-- Filter -->
@@ -167,6 +192,14 @@ function statusClass(status) {
       title="Transaksi gagal dimuat"
     >
       {{ error }}
+    </AppAlert>
+
+    <AppAlert
+      v-if="exportError"
+      type="error"
+      title="Ekspor gagal"
+    >
+      {{ exportError }}
     </AppAlert>
 
     <!-- Period Information -->
@@ -328,6 +361,20 @@ function statusClass(status) {
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+
+.pt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pt-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .pt-header h1 {

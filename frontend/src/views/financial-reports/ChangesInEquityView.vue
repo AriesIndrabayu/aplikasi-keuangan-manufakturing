@@ -15,8 +15,12 @@ const {
   loading,
   error,
   hasSearched,
+  exportingPdf,
+  exportingExcel,
+  exportError,
   applyFilter,
   resetFilter,
+  exportChangesInEquity,
 } = useChangesInEquity();
 
 const columns = [
@@ -77,6 +81,34 @@ function isProfitLossRow(row) {
           periode berjalan.
         </p>
       </div>
+
+      <div class="ce-header__actions">
+        <AppButton
+          variant="danger"
+          :loading="exportingPdf"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportChangesInEquity('pdf')"
+        >
+          <i
+            class="bi bi-file-earmark-pdf"
+            aria-hidden="true"
+          />
+          Export PDF
+        </AppButton>
+
+        <AppButton
+          variant="success"
+          :loading="exportingExcel"
+          :disabled="loading || exportingPdf || exportingExcel || !hasSearched"
+          @click="exportChangesInEquity('excel')"
+        >
+          <i
+            class="bi bi-file-earmark-excel"
+            aria-hidden="true"
+          />
+          Export Excel
+        </AppButton>
+      </div>
     </header>
 
     <div class="ce-card ce-filter-card">
@@ -134,6 +166,14 @@ function isProfitLossRow(row) {
       title="Laporan perubahan ekuitas gagal dimuat"
     >
       {{ error }}
+    </AppAlert>
+
+    <AppAlert
+      v-if="exportError"
+      type="error"
+      title="Ekspor gagal"
+    >
+      {{ exportError }}
     </AppAlert>
 
     <template v-if="(hasSearched && !error) || loading">
@@ -269,6 +309,20 @@ function isProfitLossRow(row) {
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+
+.ce-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ce-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .ce-header h1 {

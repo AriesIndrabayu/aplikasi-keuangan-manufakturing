@@ -53,4 +53,9 @@ class FinancialReportsService implements FinancialReportsServiceInterface
     {
         return $this->repository->getPostedTransactions($filters);
     }
+
+    public function getPostedTransactionsForExport(array $filters): array
+    {
+        return $this->repository->getPostedTransactionsForExport($filters);
+    }
 }
